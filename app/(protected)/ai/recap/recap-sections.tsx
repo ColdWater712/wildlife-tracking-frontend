@@ -16,15 +16,17 @@ export function RecapDocument({ recap }: { recap: AiRecap }) {
 
   return (
     <article className="flex flex-col gap-10">
-      <header className="border-b-2 border-forest-deep pb-6">
-        <p className="text-sm text-muted">
+      <header className="border-b border-line-strong pb-6">
+        <p className="font-mono text-xs tabular-nums text-muted">
           Taman Nasional Gunung Leuser · {formatDate(recap.period.start)} sampai {formatDate(recap.period.end)}
         </p>
-        <p className="mt-3 max-w-4xl text-2xl font-semibold leading-snug tracking-tight text-forest-black sm:text-[2rem] sm:leading-[1.2]">
-          AI menganalisis {number.format(totals.predictions)} media, mencatat {number.format(totals.animals_detected)} satwa,{" "}
-          {number.format(totals.threat_detections)} ancaman, dan {number.format(faces.unknown_faces)} wajah tidak dikenal.
+        <p className="mt-3 max-w-4xl text-2xl font-medium leading-snug tracking-tight text-ink sm:text-3xl sm:leading-tight">
+          AI menganalisis <span className="tabular-nums">{number.format(totals.predictions)}</span> media, mencatat{" "}
+          <span className="tabular-nums">{number.format(totals.animals_detected)}</span> satwa,{" "}
+          <span className="tabular-nums">{number.format(totals.threat_detections)}</span> ancaman, dan{" "}
+          <span className="tabular-nums">{number.format(faces.unknown_faces)}</span> wajah tidak dikenal.
         </p>
-        <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-4">
+        <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 text-sm sm:grid-cols-4">
           <Figure label="Media diunggah" value={totals.media_uploaded} note={mediaMix(totals.media_by_type)} />
           <Figure label="Kemunculan staf" value={totals.staff_appearances} />
           <Figure label="Menunggu verifikasi" value={unverified} />
@@ -135,15 +137,15 @@ const mediaMix = (byType: Record<string, number>) => {
 
 function Figure({ label, value, note }: { label: string; value: number; note?: string }) {
   return (
-    <div className="border-l-2 border-natural-muted pl-3">
+    <div className="border-l border-line-strong pl-4">
       <dt className="text-xs text-muted">{label}</dt>
-      <dd className="text-xl font-semibold tabular-nums text-forest-black">{number.format(value)}</dd>
-      {note ? <dd className="text-xs text-muted">{note}</dd> : null}
+      <dd className="mt-1 text-2xl font-medium tabular-nums text-ink">{number.format(value)}</dd>
+      {note ? <dd className="mt-0.5 text-xs text-muted">{note}</dd> : null}
     </div>
   );
 }
 
-/** Satu kolom per hari: tinggi = jumlah analisis, tanda gelap di bawah = hari dengan ancaman. */
+/** Satu kolom per hari: tinggi = jumlah analisis, penanda merah di bawah = hari dengan ancaman. */
 function DailyStrip({ days }: { days: AiRecap["daily"] }) {
   const max = Math.max(1, ...days.map((day) => day.analyzed));
   const threatDays = days.filter((day) => day.threats > 0).length;
@@ -152,36 +154,46 @@ function DailyStrip({ days }: { days: AiRecap["daily"] }) {
   const summary = useMemo(
     () =>
       threatDays === 0
-        ? "Tidak ada hari dengan ancaman pada periode ini."
-        : `${threatDays} dari ${days.length} hari memiliki ancaman.`,
+        ? "Tidak ada hari dengan ancaman pada periode ini"
+        : `${threatDays} dari ${days.length} hari mencatat ancaman`,
     [threatDays, days.length],
   );
 
   return (
-    <section aria-labelledby="recap-daily" className="break-inside-avoid">
-      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-        <h3 id="recap-daily" className="text-base font-bold text-ink">Analisis per hari</h3>
-        <p className="text-xs text-muted">{summary}</p>
+    <section aria-labelledby="recap-daily" className="ui-panel break-inside-avoid p-5">
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+        <h3 id="recap-daily" className="text-base font-medium text-ink">Analisis per hari</h3>
+        <div className="flex items-center gap-4 text-xs text-muted">
+          <span className="inline-flex items-center gap-1.5">
+            <span aria-hidden="true" className="size-2 rounded-sm bg-primary" />
+            Analisis
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span aria-hidden="true" className="size-2 rounded-sm bg-danger" />
+            Hari berancaman
+          </span>
+          <span className="tabular-nums">{summary}</span>
+        </div>
       </div>
-      <div className="flex h-40 items-end gap-[3px] border-b border-line-strong" aria-hidden="true">
+      <div className="flex h-40 items-end gap-1 border-b border-line" aria-hidden="true">
         {days.map((day) => (
           <div key={day.date} className="group relative flex h-full min-w-0 flex-1 flex-col justify-end">
             <div
-              className="w-full rounded-t-[2px] bg-forest-primary/80 print:bg-forest-primary"
-              style={{ height: `${(day.analyzed / max) * 100}%`, minHeight: day.analyzed > 0 ? 3 : 0 }}
+              className="w-full rounded-t bg-primary/80 transition-colors group-hover:bg-primary print:bg-forest-primary"
+              style={{ height: `${(day.analyzed / max) * 100}%`, minHeight: day.analyzed > 0 ? 4 : 0 }}
             />
-            <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 whitespace-nowrap rounded bg-forest-black px-2 py-1 text-[11px] text-white group-hover:block">
-              {formatDate(day.date)}: {day.analyzed} analisis, {day.threats} ancaman
+            <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden -translate-x-1/2 whitespace-nowrap rounded-md border border-line bg-surface px-2.5 py-1 font-mono text-xs tabular-nums text-ink shadow-card group-hover:block">
+              {formatDate(day.date)} · {day.analyzed} analisis · {day.threats} ancaman
             </span>
           </div>
         ))}
       </div>
-      <div className="mt-1 flex gap-[3px]" aria-hidden="true">
-        {days.map((day) => (
+      <div className="mt-1.5 flex gap-1" aria-hidden="true">
+        {days.map((day, index) => (
           <div key={day.date} className="flex min-w-0 flex-1 flex-col items-center gap-1">
-            <span className={day.threats > 0 ? "h-1.5 w-full bg-forest-black" : "h-1.5 w-full"} />
-            {days.indexOf(day) % labelEvery === 0 ? (
-              <span className="text-[10px] tabular-nums text-muted">{day.date.slice(8, 10)}/{day.date.slice(5, 7)}</span>
+            <span className={day.threats > 0 ? "h-1.5 w-full rounded-sm bg-danger" : "h-1.5 w-full"} />
+            {index % labelEvery === 0 ? (
+              <span className="font-mono text-xs tabular-nums text-muted">{day.date.slice(8, 10)}/{day.date.slice(5, 7)}</span>
             ) : null}
           </div>
         ))}
@@ -204,7 +216,7 @@ function DailyStrip({ days }: { days: AiRecap["daily"] }) {
 function Section({ title, empty, children }: { title: string; empty: boolean; children: ReactNode }) {
   return (
     <section className="min-w-0 break-inside-avoid">
-      <h3 className="mb-3 text-base font-bold text-ink">{title}</h3>
+      <h3 className="mb-3 text-base font-medium text-ink">{title}</h3>
       {empty ? <p className="text-sm text-muted">Tidak ada data pada periode ini.</p> : children}
     </section>
   );

@@ -32,15 +32,15 @@ export default function AiPredictionDetailPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        eyebrow="AI Vision"
+        eyebrow="Analisis AI"
         title={`Detail Prediksi #${predictionId}`}
-        description="Hasil analisis model AI beserta status verifikasi manusia."
+        description="Rincian hasil analisis media dan status verifikasi petugas."
         actions={
           <Link
             href="/ai/vision/history"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-primary underline-offset-2 hover:underline"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-primary underline-offset-2 hover:underline"
           >
-            <ArrowLeft aria-hidden="true" className="size-3.5" />
+            <ArrowLeft aria-hidden="true" className="size-4" />
             Kembali ke riwayat
           </Link>
         }
@@ -59,7 +59,7 @@ export default function AiPredictionDetailPage() {
       ) : !predictionQuery.data?.data ? (
         <EmptyState
           title={`Prediksi #${predictionId} tidak ditemukan`}
-          description="Data prediksi tidak tersedia di backend."
+          description="Data prediksi tidak tersedia atau sudah dihapus."
         />
       ) : (
         <>
@@ -72,11 +72,12 @@ export default function AiPredictionDetailPage() {
           />
 
           <section className="ui-panel p-5">
-            <h3 className="text-sm font-semibold text-ink">Informasi Unggahan</h3>
+            <h3 className="text-sm font-medium text-ink">Informasi Unggahan</h3>
             <dl className="mt-4 grid gap-4 text-xs sm:grid-cols-2 lg:grid-cols-4">
               <DetailField
-                label="Media ID"
-                value={String(predictionQuery.data.data.media_id)}
+                label="ID Media"
+                value={`#${predictionQuery.data.data.media_id}`}
+                mono
               />
               <DetailField
                 label="Jenis Media"
@@ -88,12 +89,13 @@ export default function AiPredictionDetailPage() {
                   predictionQuery.data.data.media?.uploader?.full_name ??
                   predictionQuery.data.data.media?.uploader?.name ??
                   predictionQuery.data.data.media?.uploader?.username ??
-                  `User #${predictionQuery.data.data.media?.uploaded_by ?? "-"}`
+                  `Petugas #${predictionQuery.data.data.media?.uploaded_by ?? "-"}`
                 }
               />
               <DetailField
                 label="Waktu Unggah"
                 value={formatDate(predictionQuery.data.data.media?.uploaded_at)}
+                mono
               />
             </dl>
           </section>
@@ -103,9 +105,9 @@ export default function AiPredictionDetailPage() {
   );
 }
 
-const DetailField = ({ label, value }: { label: string; value: string }) => (
+const DetailField = ({ label, value, mono = false }: { label: string; value: string; mono?: boolean }) => (
   <div>
-    <dt className="font-medium uppercase tracking-wide text-muted">{label}</dt>
-    <dd className="mt-1 text-sm text-ink">{value}</dd>
+    <dt className="text-xs font-medium text-muted">{label}</dt>
+    <dd className={`mt-1 text-sm text-ink ${mono ? "font-mono tabular-nums" : ""}`}>{value}</dd>
   </div>
 );

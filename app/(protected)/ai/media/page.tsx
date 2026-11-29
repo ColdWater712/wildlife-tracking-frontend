@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { AudioLines, Film, ImageIcon, SlidersHorizontal } from "lucide-react";
+import { AudioLines, Film, ImageIcon } from "lucide-react";
 
 import { DataTable } from "@/components/data-table";
 import { DataFilters } from "@/components/filter";
@@ -98,48 +98,33 @@ export default function AiMediaUploadsPage() {
         <StatCard
           label="Foto"
           value={mediaQuery.isLoading ? "..." : String(countByType("image"))}
-          icon={<ImageIcon className="size-5" />}
+          icon={<ImageIcon className="size-4" />}
         />
         <StatCard
           label="Video"
           value={mediaQuery.isLoading ? "..." : String(countByType("video"))}
-          icon={<Film className="size-5" />}
+          icon={<Film className="size-4" />}
         />
         <StatCard
           label="Audio"
           value={mediaQuery.isLoading ? "..." : String(countByType("audio"))}
-          icon={<AudioLines className="size-5" />}
+          icon={<AudioLines className="size-4" />}
         />
       </div>
 
-      <section className="ui-panel">
-        <div className="border-b border-line bg-surface-muted px-5 py-4">
-          <div className="flex items-start gap-3">
-            <div className="rounded-xl bg-primary-soft p-2 text-primary">
-              <SlidersHorizontal className="size-5" />
-            </div>
-            <div>
-              <h2 className="text-base font-bold text-ink">Filter Media</h2>
-              <p className="mt-1 text-sm text-muted">Saring berdasarkan jenis dan tanggal unggah.</p>
-            </div>
-          </div>
-        </div>
-        <div className="p-4 sm:p-5">
-          <DataFilters
-            fields={MEDIA_FILTER_FIELDS}
-            values={filters}
-            onFilterChange={(values) => setFilters((previous) => ({ ...previous, ...values }))}
-            onReset={() => setFilters({ ...MEDIA_INITIAL_FILTERS })}
-          />
-        </div>
-      </section>
+      <DataFilters
+        fields={MEDIA_FILTER_FIELDS}
+        values={filters}
+        onFilterChange={(values) => setFilters((previous) => ({ ...previous, ...values }))}
+        onReset={() => setFilters({ ...MEDIA_INITIAL_FILTERS })}
+      />
 
       <section className="ui-panel overflow-hidden">
-        <div className="border-b border-line px-5 py-5 sm:px-6">
-          <h2 className="text-base font-bold text-ink">Daftar Media</h2>
-          <p className="mt-1 text-sm text-muted">{media.length} berkas.</p>
+        <div className="border-b border-line px-5 py-4">
+          <h2 className="text-base font-medium text-ink">Daftar Media</h2>
+          <p className="mt-1 font-mono text-xs tabular-nums text-muted">{media.length} berkas</p>
         </div>
-        <div className="p-4 sm:p-5">
+        <div className="p-5">
           <DataTable
             data={media}
             columns={columns}

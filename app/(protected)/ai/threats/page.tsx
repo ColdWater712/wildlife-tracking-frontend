@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Flame, ShieldAlert, SlidersHorizontal, Siren } from "lucide-react";
+import { Flame, ShieldAlert, Siren } from "lucide-react";
 
 import { DataTable } from "@/components/data-table";
 import { DataFilters } from "@/components/filter";
@@ -70,59 +70,41 @@ export default function AiThreatsPage() {
           value={threatsQuery.isLoading ? "..." : String(critical)}
           hint="Tembakan, senjata, atau jerat"
           tone="danger"
-          icon={<Siren className="size-5" />}
+          icon={<Siren className="size-4" />}
         />
         <StatCard
           label="Ancaman Tinggi"
           value={threatsQuery.isLoading ? "..." : String(high)}
           hint="Gergaji mesin, penebangan, atau api"
           tone="warning"
-          icon={<Flame className="size-5" />}
+          icon={<Flame className="size-4" />}
         />
         <StatCard
           label="Belum Diverifikasi"
           value={threatsQuery.isLoading ? "..." : String(unverified)}
           hint="Perlu dicek petugas"
-          icon={<ShieldAlert className="size-5" />}
+          icon={<ShieldAlert className="size-4" />}
         />
       </div>
 
-      <section className="ui-panel">
-        <div className="border-b border-line bg-surface-muted px-5 py-4">
-          <div className="flex items-start gap-3">
-            <div className="rounded-xl bg-primary-soft p-2 text-primary">
-              <SlidersHorizontal className="size-5" />
-            </div>
-            <div>
-              <h2 className="text-base font-bold text-ink">Filter Ancaman</h2>
-              <p className="mt-1 text-sm text-muted">
-                Atur tingkat minimum, sumber media, dan rentang waktu.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="p-4 sm:p-5">
-          <DataFilters
-            fields={THREAT_FILTER_FIELDS}
-            values={filters}
-            onFilterChange={(values) =>
-              setFilters((previous) => ({ ...previous, ...values }))
-            }
-            onReset={() => setFilters({ ...THREAT_INITIAL_FILTERS })}
-          />
-        </div>
-      </section>
+      <DataFilters
+        fields={THREAT_FILTER_FIELDS}
+        values={filters}
+        onFilterChange={(values) =>
+          setFilters((previous) => ({ ...previous, ...values }))
+        }
+        onReset={() => setFilters({ ...THREAT_INITIAL_FILTERS })}
+      />
 
       <section className="ui-panel overflow-hidden">
-        <div className="border-b border-line px-5 py-5 sm:px-6">
-          <h2 className="text-base font-bold text-ink">Daftar Ancaman</h2>
-          <p className="mt-1 text-sm text-muted">
-            {threats.length} temuan, terbaru di atas. Temuan yang ditolak petugas tidak ditampilkan.
+        <div className="border-b border-line px-5 py-4">
+          <h2 className="text-base font-medium text-ink">Daftar Ancaman</h2>
+          <p className="mt-1 text-xs tabular-nums text-muted">
+            {threats.length} temuan, terbaru di atas · Temuan yang ditolak tidak ditampilkan
           </p>
         </div>
 
-        <div className="p-4 sm:p-5">
+        <div className="p-5">
           <DataTable
             data={threats}
             columns={columns}

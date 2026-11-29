@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { FileBarChart, Sparkles } from "lucide-react";
+import { FileBarChart, Info } from "lucide-react";
 
 import { useToast } from "@/components/toast";
 import { Button } from "@/components/button";
@@ -74,14 +74,14 @@ export default function AiSummaryPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        eyebrow="AI Summary"
+        eyebrow="Analisis AI"
         title="Laporan Eksekutif Monitoring"
-        description="Buat ringkasan kondisi monitoring dari data backend. Jika layanan AI tidak tersedia, backend menggunakan ringkasan template dan menandainya pada hasil."
+        description="Susun narasi ringkasan kondisi satwa, perangkat, cuaca, dan insiden lapangan pada rentang tanggal pilihan."
       />
 
       <FormSection
         title="Periode Laporan"
-        description="Rentang tanggal akan dikirim langsung ke endpoint ringkasan backend."
+        description="Pilih tanggal awal dan akhir untuk merangkum aktivitas pemantauan."
       >
         <FormGrid columns={2}>
           <FormField
@@ -125,7 +125,7 @@ export default function AiSummaryPage() {
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
           <p className="text-xs text-muted">
-            Laporan dibuat dari data live backend dan tidak disimpan sebagai riwayat.
+            Ringkasan disusun dari data pemantauan terkini dan tidak disimpan sebagai arsip
           </p>
           <Button
             variant="primary"
@@ -146,7 +146,7 @@ export default function AiSummaryPage() {
 }
 
 const SummaryResult = ({ report }: { report: AiSummaryReport }) => (
-  <div className="flex flex-col gap-5">
+  <div className="flex flex-col gap-6">
     <Panel>
       <SectionHeader
         title="Ringkasan Eksekutif"
@@ -154,11 +154,11 @@ const SummaryResult = ({ report }: { report: AiSummaryReport }) => (
         action={
           report.success ? (
             <StatusBadge
-              label={report.used_ai ? "Dihasilkan AI" : "Template Backend"}
+              label={report.used_ai ? "Narasi AI" : "Ringkasan Standar"}
               variant={report.used_ai ? "info" : "neutral"}
             />
           ) : (
-            <StatusBadge label="Respons Tidak Berhasil" variant="danger" />
+            <StatusBadge label="Gagal Memuat" variant="danger" />
           )
         }
       />
@@ -166,10 +166,9 @@ const SummaryResult = ({ report }: { report: AiSummaryReport }) => (
         {report.summary}
       </p>
       {!report.used_ai ? (
-        <p className="mt-4 flex items-start gap-2 rounded-xl bg-accent-soft/60 p-3 text-xs text-accent">
-          <Sparkles aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-          Layanan AI tidak tersedia saat laporan dibuat. Ringkasan template tetap
-          ditampilkan sesuai kontrak backend.
+        <p className="mt-4 flex items-start gap-2 rounded-xl border border-line bg-surface-muted/60 px-3.5 py-3 text-xs text-muted">
+          <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted" />
+          Layanan AI sedang tidak tersedia saat laporan disusun, sehingga ringkasan standar ditampilkan.
         </p>
       ) : null}
     </Panel>
@@ -178,11 +177,11 @@ const SummaryResult = ({ report }: { report: AiSummaryReport }) => (
       <SectionHeader title="Statistik Kunci" />
       <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {Object.entries(report.statistics).map(([key, value]) => (
-          <div key={key} className="rounded-xl border border-line bg-surface px-4 py-3">
-            <dt className="text-xs font-medium uppercase tracking-wide text-muted">
+          <div key={key} className="rounded-xl border border-line bg-surface p-4">
+            <dt className="text-xs font-medium text-muted">
               {STATISTIC_LABELS[key] ?? key}
             </dt>
-            <dd className="mt-1 text-lg font-semibold tabular-nums text-ink">
+            <dd className="mt-1.5 text-xl font-medium tabular-nums text-ink">
               {formatDisplayValue(value)}
             </dd>
           </div>

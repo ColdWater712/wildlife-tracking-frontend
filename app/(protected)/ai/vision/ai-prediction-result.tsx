@@ -44,9 +44,9 @@ const isRunning = (prediction: AiPrediction) =>
   prediction.processing_status === "queued" || prediction.processing_status === "processing";
 
 const FACE_DOT: Record<string, string> = {
-  staff: "bg-forest-primary",
-  possible_staff: "bg-natural-muted ring-1 ring-sage",
-  unknown: "bg-forest-black",
+  staff: "bg-primary",
+  possible_staff: "bg-warning",
+  unknown: "bg-danger",
 };
 
 export function AiPredictionResult({
@@ -93,8 +93,8 @@ export function AiPredictionResult({
     <Panel className="flex flex-col gap-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="text-base font-bold text-ink">Hasil analisis #{prediction.prediction_id}</h3>
-          <p className="mt-1 break-all text-xs text-muted">
+          <h3 className="text-base font-medium text-ink tabular-nums">Hasil analisis #{prediction.prediction_id}</h3>
+          <p className="mt-1 break-all font-mono text-xs tabular-nums text-muted">
             {formatDateTime(prediction.processed_at)} · {prediction.model_version}
           </p>
         </div>

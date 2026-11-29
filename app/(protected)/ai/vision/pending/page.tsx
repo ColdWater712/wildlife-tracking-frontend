@@ -26,9 +26,9 @@ export default function AiPendingVerificationView() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        eyebrow="AI Vision"
+        eyebrow="Analisis AI"
         title="Antrean Verifikasi AI"
-        description="Tinjau prediksi AI yang masih menunggu keputusan peneliti. Prediksi bersifat advisory."
+        description="Tinjau hasil prediksi AI yang menunggu konfirmasi atau koreksi petugas."
       />
 
       {pendingQuery.isPending ? (
@@ -44,41 +44,50 @@ export default function AiPendingVerificationView() {
       ) : predictions.length === 0 ? (
         <EmptyState
           title="Tidak ada prediksi menunggu verifikasi"
-          description="Semua prediksi AI sudah memiliki status verifikasi."
+          description="Seluruh prediksi AI sudah diverifikasi petugas."
         />
       ) : (
         <div className="grid gap-4 xl:grid-cols-2">
           {predictions.map((prediction) => (
-            <article key={prediction.prediction_id} className="ui-panel flex flex-col gap-4 p-4">
-              <div className="flex items-start gap-3">
+            <article key={prediction.prediction_id} className="ui-panel flex flex-col gap-4 p-5">
+              <div className="flex items-start gap-4">
                 {prediction.media?.media_type === "image" || !prediction.media ? (
                   <AiPredictionImage
                     mediaId={prediction.media_id}
                     alt={`Gambar prediksi #${prediction.prediction_id}`}
-                    className="size-24 shrink-0"
-                    sizes="96px"
+                    className="size-20 shrink-0 rounded-lg"
+                    sizes="80px"
                   />
                 ) : (
-                  <span className="flex size-24 shrink-0 items-center justify-center rounded-xl border border-line bg-surface-muted text-xs font-semibold text-muted">
+                  <span className="flex size-20 shrink-0 items-center justify-center rounded-lg border border-line bg-surface-muted font-mono text-xs text-muted">
                     {prediction.media.media_type === "video" ? "Video" : "Audio"}
                   </span>
                 )}
                 <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap gap-1.5">
-                    <AiProcessingBadge status={prediction.processing_status} />
-                    <AiVerificationBadge status={prediction.verification_status} />
-                    {prediction.threat_level && prediction.threat_level !== "none" ? (
-                      <AiThreatBadge level={prediction.threat_level} />
-                    ) : null}
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <AiProcessingBadge status={prediction.processing_status} />
+                      <AiVerificationBadge status={prediction.verification_status} />
+                      {prediction.threat_level && prediction.threat_level !== "none" ? (
+                        <AiThreatBadge level={prediction.threat_level} />
+                      ) : null}
+                    </div>
+                    <Link
+                      href={`/ai/vision/${prediction.prediction_id}/detail`}
+                      className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-primary underline-offset-2 hover:underline"
+                    >
+                      <Eye aria-hidden="true" className="size-4" />
+                      Detail
+                    </Link>
                   </div>
-                  <p className="mt-2 text-sm font-semibold text-ink">
+                  <p className="mt-2 text-sm font-medium text-ink">
                     {(prediction.analysis_type === "audio" ? prediction.sound_label : null) ??
                       prediction.predictedSpecies?.common_name ??
                       (prediction.predicted_species_id !== null
                         ? `Spesies #${prediction.predicted_species_id}`
                         : "Spesies tidak terdeteksi")}
                   </p>
-                  <p className="text-xs text-muted">
+                  <p className="mt-1 font-mono text-xs tabular-nums text-muted">
                     #{prediction.prediction_id} · {formatDate(prediction.processed_at)}
                   </p>
                 </div>
@@ -86,23 +95,15 @@ export default function AiPendingVerificationView() {
 
               <AiConfidence value={prediction.confidence} />
 
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
-                <Link
-                  href={`/ai/vision/${prediction.prediction_id}/detail`}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-primary underline-offset-2 hover:underline"
-                >
-                  <Eye aria-hidden="true" className="size-3.5" />
-                  Lihat detail
-                </Link>
+              <div className="border-t border-line pt-4">
+                <AiPredictionVerification
+                  predictionId={prediction.prediction_id}
+                  defaultSpeciesId={prediction.predicted_species_id}
+                  defaultAnimalId={prediction.predicted_animal_id ?? null}
+                  requireSpecies={prediction.analysis_type !== "audio"}
+                  onVerified={() => void pendingQuery.refetch()}
+                />
               </div>
-
-              <AiPredictionVerification
-                predictionId={prediction.prediction_id}
-                defaultSpeciesId={prediction.predicted_species_id}
-                defaultAnimalId={prediction.predicted_animal_id ?? null}
-                requireSpecies={prediction.analysis_type !== "audio"}
-                onVerified={() => void pendingQuery.refetch()}
-              />
             </article>
           ))}
         </div>

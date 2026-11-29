@@ -177,14 +177,14 @@ export default function AiVisionUploadPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        eyebrow="AI Vision"
+        eyebrow="Analisis AI"
         title="Identifikasi Satwa dari Media"
-        description="Unggah gambar, video, atau audio dari lapangan untuk mendapatkan analisis dari model AI. Hasil bersifat advisory dan memerlukan verifikasi manusia."
+        description="Unggah foto, video, atau rekaman suara lapangan untuk identifikasi spesies, wajah staf, dan potensi ancaman. Keputusan akhir tetap diverifikasi petugas."
       />
 
       <FormSection
-        title="Unggah Media"
-        description="Format gambar, video, atau audio yang didukung dengan ukuran maksimal 50 MB. Media diproses oleh backend Laravel."
+        title="Unggah Media Lapangan"
+        description="Mendukung gambar (JPG, PNG, WEBP), video (MP4, MOV, WEBM), dan audio (WAV, MP3, M4A, OGG, FLAC) hingga 50 MB."
       >
         <FormGrid columns={2}>
           <FormField
@@ -192,12 +192,12 @@ export default function AiVisionUploadPage() {
             htmlFor="ai-file"
             required
             error={fileError}
-            hint="Seret media ke area ini atau klik untuk memilih."
+            hint="Seret file ke area unggah atau pilih dari perangkat"
           >
             <div
               onDragOver={(event) => event.preventDefault()}
               onDrop={handleDrop}
-              className="flex min-h-48 flex-col items-center justify-center rounded-xl border border-dashed border-line-strong bg-surface-muted/50 p-4 text-center"
+              className="flex min-h-56 flex-col items-center justify-center rounded-xl border border-dashed border-line-strong bg-surface-muted/40 p-5 text-center transition-colors hover:border-primary/70"
             >
               {previewUrl ? (
                 <div className="flex w-full flex-col items-center gap-3">
@@ -220,19 +220,19 @@ export default function AiVisionUploadPage() {
                     />
                   ) : (
                     <div className="flex w-full items-center gap-3 rounded-lg border border-line bg-surface p-4">
-                      <AudioLines aria-hidden="true" className="size-6 text-primary" />
+                      <AudioLines aria-hidden="true" className="size-5 shrink-0 text-muted" />
                       <audio src={previewUrl} controls className="min-w-0 flex-1" />
                     </div>
                   )}
-                  <div className="flex flex-wrap items-center justify-center gap-2">
-                    <p className="max-w-full truncate text-xs font-medium text-ink-soft">
+                  <div className="flex w-full items-center justify-between gap-2 rounded-lg border border-line bg-surface px-3 py-2">
+                    <p className="min-w-0 flex-1 truncate text-left font-mono text-xs text-ink-soft">
                       {file?.name}
                     </p>
                     <Button
                       variant="ghost"
                       size="sm"
                       aria-label="Hapus media"
-                      icon={<X className="size-3.5" />}
+                      icon={<X className="size-4" />}
                       disabled={isPending}
                       onClick={() => {
                         setFile(null);
@@ -245,16 +245,19 @@ export default function AiVisionUploadPage() {
                 </div>
               ) : (
                 <>
-                  <UploadCloud aria-hidden="true" className="size-8 text-primary" />
-                  <p className="mt-2 text-sm font-medium text-ink-soft">
-                    Seret media ke sini
+                  <UploadCloud aria-hidden="true" className="size-6 text-muted" />
+                  <p className="mt-3 text-sm font-medium text-ink">
+                    Seret foto, video, atau audio ke sini
+                  </p>
+                  <p className="mt-1 text-xs text-muted">
+                    Maksimal 50 MB per berkas
                   </p>
                   <label
                     htmlFor="ai-file"
-                    className="mt-3 inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-line-strong bg-surface px-3 text-xs font-semibold text-ink-soft transition hover:border-primary hover:text-primary"
+                    className="mt-4 inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-line-strong bg-surface px-3.5 text-xs font-medium text-ink transition-colors hover:border-primary hover:text-primary"
                   >
-                    <FileText aria-hidden="true" className="size-4" />
-                    Pilih Media
+                    <FileText aria-hidden="true" className="size-4 text-muted" />
+                    Pilih berkas
                   </label>
                   <input
                     id="ai-file"
@@ -278,7 +281,7 @@ export default function AiVisionUploadPage() {
             <FormField
               label="Zona"
               htmlFor="ai-zone-id"
-              hint="Opsional. Orang tidak dikenal di koridor satwa dinilai sebagai ancaman."
+              hint="Opsional — orang tidak dikenal di koridor satwa ditandai sebagai ancaman"
             >
               <SelectInput
                 id="ai-zone-id"
@@ -327,7 +330,7 @@ export default function AiVisionUploadPage() {
             <FormField
               label="Laporan Insiden Terkait"
               htmlFor="ai-report-id"
-              hint="Opsional. Hubungkan media dengan laporan insiden yang sudah ada."
+              hint="Opsional — hubungkan media dengan laporan insiden yang ada"
             >
               <SelectInput
                 id="ai-report-id"
@@ -363,16 +366,16 @@ export default function AiVisionUploadPage() {
               />
             ) : null}
 
-            <div className="flex flex-wrap items-center gap-3 rounded-xl bg-primary-soft/50 p-3 text-xs text-ink-soft">
+            <div className="flex items-center gap-3 rounded-xl border border-line bg-surface-muted/50 px-3.5 py-3 text-xs text-ink-soft">
               {isPending ? (
-                <LoaderCircle aria-hidden="true" className="size-5 animate-spin text-primary" />
+                <LoaderCircle aria-hidden="true" className="size-4 shrink-0 animate-spin text-primary" />
               ) : (
-                <ImagePlus aria-hidden="true" className="size-5 text-primary" />
+                <ImagePlus aria-hidden="true" className="size-4 shrink-0 text-muted" />
               )}
               <span>
                 {isPending
-                  ? "Backend sedang memproses media dengan model AI. Harap tunggu..."
-                  : "Prediksi AI dapat membantu identifikasi, tetapi keputusan akhir tetap oleh petugas."}
+                  ? "Media sedang dianalisis. Hasil akan muncul otomatis di bawah."
+                  : "Prediksi AI membantu penyaringan awal; verifikasi akhir tetap oleh petugas."}
               </span>
             </div>
 
@@ -385,7 +388,7 @@ export default function AiVisionUploadPage() {
               icon={<UploadCloud className="size-4" />}
               onClick={handleSubmit}
             >
-              {isPending ? "Menganalisis..." : "Kirim ke AI"}
+              {isPending ? "Menganalisis..." : "Analisis Media"}
             </Button>
           </div>
         </FormGrid>

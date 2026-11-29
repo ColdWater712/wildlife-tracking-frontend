@@ -62,15 +62,15 @@ export default function StaffFacesPage() {
       />
 
       <Panel>
-        <h3 className="text-sm font-bold text-ink">Tambah foto staf</h3>
+        <h3 className="text-sm font-medium text-ink">Tambah foto staf</h3>
         <div className="mt-4 grid gap-4 md:grid-cols-[minmax(0,16rem)_minmax(0,1fr)_auto] md:items-end">
-          <FormField label="Nama staf" htmlFor="staff-name" required hint="Nama yang tampil saat wajah dikenali.">
+          <FormField label="Nama staf" htmlFor="staff-name" required hint="Nama yang tampil saat wajah dikenali">
             <TextInput
               id="staff-name"
               value={name}
               list="staff-names"
               onChange={(event) => setName(event.target.value)}
-              placeholder="mis. Farrellino"
+              placeholder="Nama lengkap staf"
             />
             <datalist id="staff-names">
               {groups.map((group) => (
@@ -78,13 +78,13 @@ export default function StaffFacesPage() {
               ))}
             </datalist>
           </FormField>
-          <FormField label="Foto wajah" htmlFor="staff-files" required hint="Boleh beberapa foto sekaligus (JPG, PNG, WEBP). Wajah terbesar di tiap foto yang dipakai.">
+          <FormField label="Foto wajah" htmlFor="staff-files" required hint="Pilih 5–10 foto (JPG, PNG, WEBP) dari berbagai sudut">
             <input
               id="staff-files"
               type="file"
               multiple
               accept="image/jpeg,image/png,image/webp"
-              className="block w-full text-sm text-ink-soft file:mr-3 file:rounded-lg file:border-0 file:bg-primary-soft file:px-3 file:py-2 file:text-xs file:font-semibold file:text-forest-deep"
+              className="block w-full rounded-lg border border-line bg-surface-muted/50 text-xs text-ink-soft file:mr-3 file:cursor-pointer file:border-0 file:border-r file:border-line file:bg-surface file:px-3 file:py-2 file:text-xs file:font-medium file:text-ink hover:file:bg-surface-muted"
               onChange={(event) => setFiles(Array.from(event.target.files ?? []))}
             />
           </FormField>
@@ -116,17 +116,17 @@ export default function StaffFacesPage() {
           description="Semua wajah akan ditandai Tidak dikenal sampai foto staf didaftarkan di atas."
         />
       ) : (
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-4">
           {groups.map((group) => (
             <section key={group.name} className="ui-panel p-5">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-base font-bold text-ink">{group.name}</h3>
-                  <p className="text-xs text-muted">
+                  <h3 className="text-base font-medium text-ink">{group.name}</h3>
+                  <p className="mt-0.5 font-mono text-xs tabular-nums text-muted">
                     {group.photo_count} foto{group.user ? ` · akun ${group.user.full_name ?? group.user.username}` : ""}
                   </p>
                 </div>
-                <Button variant="danger" size="sm" icon={<Trash2 className="size-3.5" />} onClick={() => setConfirmName(group.name)}>
+                <Button variant="danger" size="sm" icon={<Trash2 className="size-4" />} onClick={() => setConfirmName(group.name)}>
                   Hapus semua foto
                 </Button>
               </div>

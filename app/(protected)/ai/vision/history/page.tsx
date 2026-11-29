@@ -27,7 +27,6 @@ import { ErrorState } from "@/components/ui/error-state";
 import { FormAlert } from "@/components/form";
 import { Loading } from "@/components/ui/loading";
 import { PageHeader } from "@/components/ui/panel";
-import { StatusBadge } from "@/components/status";
 import { useAiPredictions } from "@/hooks/use-ai";
 import { useSpecies } from "@/hooks/use-species";
 import { formatApiError, toApiErrorState } from "@/services/api";
@@ -104,9 +103,9 @@ export default function AiPredictionHistoryPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        eyebrow="AI Vision"
+        eyebrow="Analisis AI"
         title="Riwayat Prediksi AI"
-        description="Telusuri hasil identifikasi AI, status pemrosesan, dan status verifikasi manusia dari data backend."
+        description="Telusuri seluruh hasil identifikasi satwa, ancaman, dan status verifikasi petugas."
       />
 
       <DataFilters
@@ -145,9 +144,9 @@ export default function AiPredictionHistoryPage() {
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-3 text-xs text-muted">
-            <span>
-              Halaman {page} · Menampilkan {predictions.length} prediksi
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface px-5 py-3 text-xs text-muted">
+            <span className="tabular-nums">
+              Halaman {page} · {predictions.length} prediksi
             </span>
             <div className="flex gap-2">
               <Button
@@ -184,40 +183,47 @@ const PredictionCard = ({ prediction }: { prediction: AiPrediction }) => {
       ? `Spesies #${prediction.predicted_species_id}`
       : "Spesies tidak terdeteksi");
 
+  const mediaLabel =
+    prediction.media?.media_type === "video"
+      ? "Video"
+      : prediction.media?.media_type === "audio"
+        ? "Audio"
+        : "Foto";
+
   return (
-    <article className="ui-panel flex min-w-0 flex-col gap-4 p-4">
-      <div className="flex items-start gap-3">
+    <article className="ui-panel flex min-w-0 flex-col gap-4 p-5 transition-colors hover:border-line-strong">
+      <div className="flex items-start gap-4">
         {prediction.media?.media_type === "image" || !prediction.media ? (
           <AiPredictionImage
             mediaId={prediction.media_id}
             alt={`Gambar prediksi #${prediction.prediction_id}`}
-            className="size-20 shrink-0"
+            className="size-20 shrink-0 rounded-lg"
             sizes="80px"
           />
         ) : (
-          <span className="flex size-20 shrink-0 items-center justify-center rounded-xl border border-line bg-surface-muted text-muted">
+          <span className="flex size-20 shrink-0 items-center justify-center rounded-lg border border-line bg-surface-muted text-muted">
             {prediction.media.media_type === "video" ? (
-              <Film aria-label="Video" className="size-7" />
+              <Film aria-label="Video" className="size-5" />
             ) : (
-              <FileAudio aria-label="Audio" className="size-7" />
+              <FileAudio aria-label="Audio" className="size-5" />
             )}
           </span>
         )}
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             <AiProcessingBadge status={prediction.processing_status} />
             <AiVerificationBadge status={prediction.verification_status} />
             {prediction.threat_level && prediction.threat_level !== "none" ? (
               <AiThreatBadge level={prediction.threat_level} />
             ) : null}
           </div>
-          <p className="mt-2 truncate text-sm font-semibold text-ink">
+          <p className="mt-2 truncate text-sm font-medium text-ink">
             {prediction.analysis_type === "audio"
               ? (prediction.sound_label ?? "Suara tidak dikenali")
               : speciesName}
           </p>
           {(prediction.staff_face_count ?? 0) + (prediction.unknown_face_count ?? 0) > 0 ? (
-            <p className="truncate text-xs text-ink-soft">
+            <p className="mt-0.5 truncate text-xs text-ink-soft">
               {[
                 prediction.staff_face_count ? `${prediction.staff_face_count} staf` : null,
                 prediction.unknown_face_count
@@ -228,7 +234,7 @@ const PredictionCard = ({ prediction }: { prediction: AiPrediction }) => {
                 .join(", ")}
             </p>
           ) : null}
-          <p className="text-xs text-muted">
+          <p className="mt-1 font-mono text-xs tabular-nums text-muted">
             #{prediction.prediction_id} · {formatDate(prediction.processed_at)}
           </p>
         </div>
@@ -237,16 +243,7 @@ const PredictionCard = ({ prediction }: { prediction: AiPrediction }) => {
       <AiConfidence value={prediction.confidence} />
 
       <div className="flex items-center justify-between gap-2 border-t border-line pt-3">
-        <StatusBadge
-          label={
-            prediction.media?.media_type === "video"
-              ? "Video"
-              : prediction.media?.media_type === "audio"
-                ? "Audio"
-                : "Foto"
-          }
-          variant="info"
-        />
+        <span className="font-mono text-xs text-muted">{mediaLabel}</span>
         <Link
           href={`/ai/vision/${prediction.prediction_id}/detail`}
           className="inline-flex items-center gap-1 text-xs font-semibold text-primary underline-offset-2 hover:underline"
