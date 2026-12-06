@@ -11,12 +11,12 @@ type StatCardProps = {
   className?: string;
 };
 
-const ICON_BADGE = {
-  neutral: "bg-emerald-500/12 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-300",
-  positive: "bg-emerald-500/12 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-300",
-  info: "bg-violet-500/12 text-violet-600 dark:bg-violet-500/20 dark:text-violet-300",
-  warning: "bg-amber-500/15 text-amber-600 dark:bg-amber-500/20 dark:text-amber-300",
-  danger: "bg-rose-500/12 text-rose-600 dark:bg-rose-500/20 dark:text-rose-300",
+const ACCENT_BORDER = {
+  neutral: "border-l-line-strong",
+  positive: "border-l-success",
+  info: "border-l-info",
+  warning: "border-l-warning",
+  danger: "border-l-danger",
 } as const;
 
 const HINT_TONE = {
@@ -39,32 +39,28 @@ export function StatCard({
   return (
     <div
       className={cn(
-        "flex min-w-0 flex-col justify-between gap-3 rounded-[14px] border border-line/80 bg-surface p-5 shadow-card transition-shadow hover:shadow-md",
+        "flex min-w-0 flex-col justify-between gap-2.5 rounded-md border border-border border-l-2 bg-surface px-4 py-4 transition-colors hover:border-line-strong",
+        ACCENT_BORDER[tone],
         color,
         className,
       )}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-[13.5px] font-semibold text-ink-soft">{label}</p>
-          <p className="mt-2 break-words text-[1.75rem] font-extrabold leading-tight tracking-tight text-ink tabular-nums">
-            {value}
-          </p>
-        </div>
+      <div className="flex items-center justify-between gap-2">
+        <p className="truncate text-xs font-medium text-muted">{label}</p>
         {icon !== undefined ? (
           <span
-            className={cn(
-              "flex size-12 shrink-0 items-center justify-center rounded-2xl",
-              ICON_BADGE[tone],
-            )}
+            className="shrink-0 text-muted [&>svg]:size-4"
             aria-hidden="true"
           >
             {icon}
           </span>
         ) : null}
       </div>
+      <p className="break-words text-2xl font-semibold leading-tight tracking-tight text-ink tabular-nums">
+        {value}
+      </p>
       {hint !== undefined ? (
-        <p className={cn("text-xs font-semibold", HINT_TONE[tone])}>{hint}</p>
+        <p className={cn("text-xs font-medium", HINT_TONE[tone])}>{hint}</p>
       ) : null}
     </div>
   );

@@ -144,7 +144,7 @@ export default function AiPredictionHistoryPage() {
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface px-5 py-3 text-xs text-muted">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface px-5 py-3 text-xs text-muted">
             <span className="tabular-nums">
               Halaman {page} · {predictions.length} prediksi
             </span>
@@ -197,11 +197,11 @@ const PredictionCard = ({ prediction }: { prediction: AiPrediction }) => {
           <AiPredictionImage
             mediaId={prediction.media_id}
             alt={`Gambar prediksi #${prediction.prediction_id}`}
-            className="size-20 shrink-0 rounded-lg"
+            className="size-20 shrink-0 rounded"
             sizes="80px"
           />
         ) : (
-          <span className="flex size-20 shrink-0 items-center justify-center rounded-lg border border-line bg-surface-muted text-muted">
+          <span className="flex size-20 shrink-0 items-center justify-center rounded border border-border bg-surface-muted text-muted">
             {prediction.media.media_type === "video" ? (
               <Film aria-label="Video" className="size-5" />
             ) : (

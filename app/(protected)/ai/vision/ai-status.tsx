@@ -82,10 +82,10 @@ export function AiConfidence({
         aria-valuenow={Math.round(percent)}
         aria-valuemin={0}
         aria-valuemax={100}
-        className="h-1.5 w-full overflow-hidden rounded-full bg-surface-muted"
+        className="h-1.5 w-full overflow-hidden rounded-xs bg-surface-muted"
       >
         <div
-          className="h-full rounded-full bg-primary"
+          className="h-full bg-primary"
           style={{ width: `${percent}%` }}
         />
       </div>

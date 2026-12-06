@@ -55,11 +55,11 @@ export default function AiPendingVerificationView() {
                   <AiPredictionImage
                     mediaId={prediction.media_id}
                     alt={`Gambar prediksi #${prediction.prediction_id}`}
-                    className="size-20 shrink-0 rounded-lg"
+                    className="size-20 shrink-0 rounded"
                     sizes="80px"
                   />
                 ) : (
-                  <span className="flex size-20 shrink-0 items-center justify-center rounded-lg border border-line bg-surface-muted font-mono text-xs text-muted">
+                  <span className="flex size-20 shrink-0 items-center justify-center rounded border border-border bg-surface-muted font-mono text-xs text-muted">
                     {prediction.media.media_type === "video" ? "Video" : "Audio"}
                   </span>
                 )}

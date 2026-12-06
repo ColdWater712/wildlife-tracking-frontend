@@ -107,9 +107,9 @@ export function FormSection({
   className,
 }: FormSectionProps) {
   return (
-    <section className={cn("ui-panel p-4 sm:p-5", className)}>
-      <div className="mb-4">
-        <h3 className="text-sm font-bold tracking-tight text-ink">{title}</h3>
+    <section className={cn("ui-panel p-5", className)}>
+      <div className="mb-4 border-b border-line pb-3">
+        <h3 className="text-sm font-semibold tracking-tight text-ink">{title}</h3>
         {description !== undefined ? (
           <p className="mt-1 text-xs leading-5 text-muted">{description}</p>
         ) : null}
