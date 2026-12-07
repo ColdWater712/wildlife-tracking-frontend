@@ -12,13 +12,13 @@
   --background: #f8f9fa;
   --surface: #ffffff;
   --surface-muted: #f5f6fa;
-  --foreground: #202224;
+  --foreground: #181c1a;
   --border: #d5d5d5;
   --line: #eaecf0;
   --line-strong: #6b7f67;
-  --ink: #202224;
-  --ink-soft: #4b5563;
-  --ink-muted: #6b7280;
+  --ink: #181c1a;
+  --ink-soft: #181c1a;
+  --ink-muted: #181c1a;
   --primary: #376247;
   --primary-dark: #264833;
   --primary-soft: #eaf3ed;
@@ -56,13 +56,13 @@
     --background: #0b1410;
     --surface: #12201a;
     --surface-muted: #182921;
-    --foreground: #d8e1d9;
+    --foreground: #f0f5f1;
     --border: #294034;
     --line: #294034;
     --line-strong: #496b59;
     --ink: #f0f5f1;
-    --ink-soft: #cbd6cd;
-    --ink-muted: #93a799;
+    --ink-soft: #f0f5f1;
+    --ink-muted: #f0f5f1;
     --primary: #5ea878;
     --primary-dark: #7ec296;
     --primary-soft: #1a3125;
@@ -86,13 +86,13 @@
   --background: #0b1410;
   --surface: #12201a;
   --surface-muted: #182921;
-  --foreground: #d8e1d9;
+  --foreground: #f0f5f1;
   --border: #294034;
   --line: #294034;
   --line-strong: #496b59;
   --ink: #f0f5f1;
-  --ink-soft: #cbd6cd;
-  --ink-muted: #93a799;
+  --ink-soft: #f0f5f1;
+  --ink-muted: #f0f5f1;
   --primary: #5ea878;
   --primary-dark: #7ec296;
   --primary-soft: #1a3125;
@@ -116,13 +116,13 @@
     --background: light-dark(#f8f9fa, #0b1410);
     --surface: light-dark(#ffffff, #12201a);
     --surface-muted: light-dark(#f5f6fa, #182921);
-    --foreground: light-dark(#202224, #d8e1d9);
+    --foreground: light-dark(#181c1a, #f0f5f1);
     --border: light-dark(#d5d5d5, #294034);
     --line: light-dark(#eaecf0, #294034);
     --line-strong: light-dark(#6b7f67, #496b59);
-    --ink: light-dark(#202224, #f0f5f1);
-    --ink-soft: light-dark(#4b5563, #cbd6cd);
-    --ink-muted: light-dark(#6b7280, #93a799);
+    --ink: light-dark(#181c1a, #f0f5f1);
+    --ink-soft: light-dark(#181c1a, #f0f5f1);
+    --ink-muted: light-dark(#181c1a, #f0f5f1);
     --primary: light-dark(#376247, #5ea878);
     --primary-dark: light-dark(#264833, #7ec296);
     --primary-soft: light-dark(#eaf3ed, #1a3125);
@@ -181,8 +181,8 @@
   --radius-card: var(--radius-card);
   --shadow-card: var(--shadow-card);
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
-  --font-serif: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --font-serif: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --font-mono: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
 }
 
 @layer base {

@@ -1,22 +1,23 @@
+import { AlertTriangle, Check, Clock, Info, Minus } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export type BadgeVariant = "success" | "warning" | "danger" | "info" | "neutral";
 
-const VARIANT_STYLES: Record<BadgeVariant, string> = {
-  success: "border-success/35 bg-success-soft/50 text-success",
-  warning: "border-warning/35 bg-warning-soft/50 text-warning",
-  danger: "border-danger/35 bg-danger-soft/50 text-danger",
-  info: "border-info/35 bg-info-soft/50 text-info",
-  neutral: "border-border bg-surface-muted text-ink-soft",
+const ICON_COLOR: Record<BadgeVariant, string> = {
+  success: "text-success",
+  warning: "text-warning",
+  danger: "text-danger",
+  info: "text-info",
+  neutral: "text-ink",
 };
 
-const DOT_STYLES: Record<BadgeVariant, string> = {
-  success: "bg-success",
-  warning: "bg-warning",
-  danger: "bg-danger",
-  info: "bg-info",
-  neutral: "bg-muted",
-};
+const VARIANT_ICON = {
+  success: Check,
+  warning: Clock,
+  danger: AlertTriangle,
+  info: Info,
+  neutral: Minus,
+} as const;
 
 type StatusBadgeProps = {
   label: string;
@@ -25,19 +26,21 @@ type StatusBadgeProps = {
 };
 
 export function StatusBadge({ label, variant, className }: StatusBadgeProps) {
+  const Icon = VARIANT_ICON[variant];
+
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded border px-2 py-0.5 text-xs font-medium leading-5",
-        VARIANT_STYLES[variant],
+        "inline-flex items-center gap-1.5 text-xs font-medium leading-5 text-ink",
         className,
       )}
     >
-      <span
+      <Icon
         aria-hidden="true"
-        className={cn("size-1.5 shrink-0 rounded-full", DOT_STYLES[variant])}
+        strokeWidth={1.75}
+        className={cn("size-3.5 shrink-0", ICON_COLOR[variant])}
       />
-      {label}
+      <span>{label}</span>
     </span>
   );
 }
