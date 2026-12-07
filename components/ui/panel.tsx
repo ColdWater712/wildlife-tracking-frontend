@@ -33,16 +33,24 @@ export function SectionHeader({
   return (
     <div
       className={cn(
-        "mb-4 flex flex-wrap items-baseline justify-between gap-3",
+        "mb-4 flex flex-wrap items-center justify-between gap-3",
         className,
       )}
     >
       <div className="min-w-0">
-        <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-ink sm:text-base">
-          {title}
-        </h2>
+        <div className="flex items-center gap-2.5">
+          <span
+            aria-hidden="true"
+            className="h-4 w-[3px] shrink-0 rounded-full bg-primary"
+          />
+          <h2 className="text-base font-semibold tracking-[-0.015em] text-ink sm:text-[17px]">
+            {title}
+          </h2>
+        </div>
         {description !== undefined ? (
-          <p className="mt-0.5 text-[13px] text-muted">{description}</p>
+          <p className="mt-1 pl-[13px] text-[13px] leading-snug text-muted">
+            {description}
+          </p>
         ) : null}
       </div>
       {action !== undefined ? <div className="shrink-0">{action}</div> : null}

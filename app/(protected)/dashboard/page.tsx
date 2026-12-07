@@ -2,14 +2,16 @@
 
 import Link from "next/link";
 import {
-  AlertTriangle,
   ArrowRight,
+  ArrowUpRight,
+  BatteryLow,
   ClipboardList,
   Leaf,
   Map,
   MapPin,
   PawPrint,
   Radio,
+  SignalLow,
 } from "lucide-react";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
@@ -56,30 +58,64 @@ const ROLE_LABELS: Record<TYPE_USER_ROLE, string> = {
 
 const QUICK_LINKS = [
   {
+    code: "01",
     href: "/tracking/live-map",
     title: "Peta Pelacakan",
-    description: "Lihat lokasi satwa pada peta",
-    icon: <Map aria-hidden="true" className="size-5" />,
+    description: "Pantau posisi dan pergerakan satwa secara langsung.",
+    icon: <Map aria-hidden="true" className="size-[18px]" />,
   },
   {
+    code: "02",
     href: "/animals",
     title: "Data Satwa",
-    description: "Lihat satwa yang terdaftar",
-    icon: <PawPrint aria-hidden="true" className="size-5" />,
+    description: "Kelola profil dan riwayat satwa yang terdaftar.",
+    icon: <PawPrint aria-hidden="true" className="size-[18px]" />,
   },
   {
+    code: "03",
     href: "/devices",
     title: "Perangkat GPS",
-    description: "Periksa status perangkat",
-    icon: <Radio aria-hidden="true" className="size-5" />,
+    description: "Periksa kondisi, baterai, dan sinyal perangkat.",
+    icon: <Radio aria-hidden="true" className="size-[18px]" />,
   },
   {
+    code: "04",
     href: "/incidents",
     title: "Laporan Insiden",
-    description: "Lihat laporan dari lapangan",
-    icon: <ClipboardList aria-hidden="true" className="size-5" />,
+    description: "Tinjau catatan kejadian dari tim lapangan.",
+    icon: <ClipboardList aria-hidden="true" className="size-[18px]" />,
   },
 ];
+
+const formatIncidentTitle = (value: string): string => {
+  const cleaned = value.replaceAll("_", " ").trim();
+  return cleaned.length > 0
+    ? cleaned.charAt(0).toUpperCase() + cleaned.slice(1)
+    : cleaned;
+};
+
+function MiniBatteryMeter({ level }: { level: number }) {
+  const clamped = Math.max(0, Math.min(100, level));
+  const filled = Math.round((clamped / 100) * 5);
+  const barTone =
+    clamped < 20 ? "bg-danger" : clamped < 50 ? "bg-warning" : "bg-success";
+
+  return (
+    <span
+      aria-hidden="true"
+      className="inline-grid w-10 grid-cols-5 gap-0.5 align-middle"
+    >
+      {Array.from({ length: 5 }, (_, index) => (
+        <span
+          key={index}
+          className={`h-1.5 rounded-[1px] ${
+            index < filled ? barTone : "bg-surface-muted"
+          }`}
+        />
+      ))}
+    </span>
+  );
+}
 
 const deviceVariant = (condition: string): BadgeVariant => {
   if (condition === "damaged") return "danger";
@@ -144,7 +180,7 @@ export default function DashboardPage() {
 
         <Link
           href="/tracking/live-map"
-          className="inline-flex h-10 shrink-0 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-bold text-white shadow-sm transition-colors hover:bg-primary-dark"
+          className="inline-flex h-10 shrink-0 items-center gap-2 rounded-lg bg-[var(--cta-bg,var(--primary))] px-4 text-sm font-semibold text-[var(--cta-ink,#ffffff)] transition-opacity hover:opacity-90"
         >
           <span>Buka Live Map &amp; 3D</span>
           <ArrowRight aria-hidden="true" className="size-4" />
@@ -196,45 +232,52 @@ export default function DashboardPage() {
           title="Akses Cepat"
           description="Pintasan langsung ke modul pemantauan utama."
         />
-        <div className="grid grid-cols-1 divide-y divide-line overflow-hidden rounded-card border border-line bg-surface sm:grid-cols-2 sm:divide-x sm:divide-y-0 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
           {QUICK_LINKS.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className="group flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-surface-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+              className="ui-panel group relative flex flex-col justify-between gap-4 overflow-hidden p-4 transition-colors hover:border-line-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-primary after:opacity-0 after:transition-opacity group-hover:after:opacity-100 hover:after:opacity-100"
             >
-              <span className="shrink-0 text-primary/80 transition-colors group-hover:text-primary">
-                {link.icon}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-[13.5px] font-semibold text-ink">
+              <div className="flex items-center justify-between gap-2">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface-muted/75 text-ink transition-colors group-hover:border-primary/40 group-hover:text-primary">
+                  {link.icon}
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium tabular-nums text-muted">
+                  <span>{link.code}</span>
+                  <ArrowUpRight
+                    aria-hidden="true"
+                    className="size-4 text-ink transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary"
+                  />
+                </span>
+              </div>
+
+              <div className="min-w-0">
+                <span className="block truncate text-[15px] font-semibold tracking-[-0.01em] text-ink">
                   {link.title}
                 </span>
-                <span className="mt-0.5 block truncate text-xs text-muted">
+                <span className="mt-1 block text-xs leading-relaxed text-muted">
                   {link.description}
                 </span>
-              </span>
-              <ArrowRight
-                aria-hidden="true"
-                className="size-3.5 shrink-0 text-muted/70 transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
-              />
+              </div>
             </Link>
           ))}
         </div>
       </section>
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-        <Panel padded={false}>
-          <div className="p-5 sm:p-6">
+        <Panel padded={false} className="overflow-hidden">
+          <div className="border-b border-line bg-surface-muted/45 px-5 py-4 sm:px-6">
             <SectionHeader
               title="Peringatan Perangkat"
               description="Perangkat yang perlu diperiksa."
               action={
                 <Link
                   href="/devices"
-                  className="text-sm font-semibold text-primary transition hover:text-primary-dark"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink transition-colors hover:border-line-strong hover:bg-surface-muted"
                 >
-                  Lihat semua
+                  <span>Lihat semua</span>
+                  <ArrowUpRight aria-hidden="true" className="size-3.5" />
                 </Link>
               }
               className="mb-0"
@@ -244,54 +287,82 @@ export default function DashboardPage() {
             <EmptyState
               title="Tidak ada peringatan"
               description="Semua perangkat berfungsi normal."
-              className="rounded-none border-0 border-t border-line shadow-none"
+              className="rounded-none border-0 shadow-none"
             />
           ) : (
             <ul className="divide-y divide-line">
-              {summary.deviceAlerts.map((alert, index) => (
-                <li
-                  key={`${alert.device_id}-${index}`}
-                  className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-6"
-                >
-                  <div className="flex min-w-0 items-center gap-3">
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
-                      <AlertTriangle aria-hidden="true" className="size-5" />
-                    </span>
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-ink">
-                        {alert.model}
-                      </p>
-                      <p className="mt-0.5 text-xs text-muted">
-                        Satwa ID: {alert.animal_id ?? "-"}
-                      </p>
-                      <p className="mt-1 text-xs font-medium text-ink-soft">
-                        {alert.battery_level !== null && alert.battery_level < 20
-                          ? `Baterai rendah: ${alert.battery_level}%`
-                          : `Sinyal lemah: ${alert.signal_strength}`}
-                      </p>
+              {summary.deviceAlerts.map((alert, index) => {
+                const isLowBattery =
+                  alert.battery_level !== null && alert.battery_level < 20;
+                const isCritical =
+                  alert.device_condition === "damaged" || isLowBattery;
+
+                return (
+                  <li
+                    key={`${alert.device_id}-${index}`}
+                    className={`flex flex-wrap items-center justify-between gap-3 border-l-2 px-5 py-4 transition-colors hover:bg-surface-muted/35 sm:px-6 ${
+                      isCritical ? "border-l-danger" : "border-l-warning"
+                    }`}
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+                        <p className="truncate text-sm font-semibold text-ink">
+                          {alert.model}
+                        </p>
+                        <span className="text-xs tabular-nums text-muted">
+                          · Satwa #{alert.animal_id ?? "-"}
+                        </span>
+                      </div>
+
+                      <div className="mt-2 flex flex-wrap items-center gap-2.5 text-xs text-ink">
+                        {isLowBattery && alert.battery_level !== null ? (
+                          <>
+                            <BatteryLow
+                              aria-hidden="true"
+                              className="size-3.5 shrink-0 text-danger"
+                            />
+                            <MiniBatteryMeter level={alert.battery_level} />
+                            <span className="font-medium tabular-nums">
+                              Baterai {alert.battery_level}%
+                            </span>
+                          </>
+                        ) : (
+                          <>
+                            <SignalLow
+                              aria-hidden="true"
+                              className="size-3.5 shrink-0 text-warning"
+                            />
+                            <span className="font-medium">
+                              Sinyal lemah: {alert.signal_strength ?? "-"}
+                            </span>
+                          </>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                  <StatusBadge
-                    label={deviceConditionLabel(alert.device_condition)}
-                    variant={deviceVariant(alert.device_condition)}
-                  />
-                </li>
-              ))}
+
+                    <StatusBadge
+                      label={deviceConditionLabel(alert.device_condition)}
+                      variant={deviceVariant(alert.device_condition)}
+                    />
+                  </li>
+                );
+              })}
             </ul>
           )}
         </Panel>
 
-        <Panel padded={false}>
-          <div className="p-5 sm:p-6">
+        <Panel padded={false} className="overflow-hidden">
+          <div className="border-b border-line bg-surface-muted/45 px-5 py-4 sm:px-6">
             <SectionHeader
               title="Lokasi Terbaru"
               description="Aktivitas pembacaan GPS terbaru."
               action={
                 <Link
                   href="/tracking/live-map"
-                  className="text-sm font-semibold text-primary transition hover:text-primary-dark"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink transition-colors hover:border-line-strong hover:bg-surface-muted"
                 >
-                  Buka peta
+                  <span>Buka peta</span>
+                  <ArrowUpRight aria-hidden="true" className="size-3.5" />
                 </Link>
               }
               className="mb-0"
@@ -301,44 +372,46 @@ export default function DashboardPage() {
             <EmptyState
               title="Belum ada data GPS"
               description="Tidak ada pembacaan GPS yang tersedia saat ini."
-              className="rounded-none border-0 border-t border-line shadow-none"
+              className="rounded-none border-0 shadow-none"
             />
           ) : (
             <ul className="divide-y divide-line">
               {summary.latestReadings.map((reading, index) => (
                 <li
                   key={`${reading.reading_id}-${index}`}
-                  className="flex items-start gap-3 px-5 py-4 sm:px-6"
+                  className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 transition-colors hover:bg-surface-muted/35 sm:px-6"
                 >
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
-                    <MapPin aria-hidden="true" className="size-5" />
-                  </span>
                   <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
                       <p className="truncate text-sm font-semibold text-ink">
                         {reading.device?.animal?.name_animal ??
                           reading.device?.animal?.name ??
                           `Device ${reading.device_id}`}
                       </p>
                       <span className="text-xs text-muted">
-                        {new Date(reading.recorded_at).toLocaleTimeString("id-ID", {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}{" "}
-                        WIB
+                        · {reading.device?.model ?? "Perangkat tidak diketahui"}
                       </span>
                     </div>
-                    <p className="mt-1 text-xs text-muted">
-                      Lat: {reading.latitude}, Lon: {reading.longitude}
+                    <p className="mt-1.5 flex items-center gap-1.5 text-xs tabular-nums text-muted">
+                      <MapPin
+                        aria-hidden="true"
+                        className="size-3.5 shrink-0 text-primary"
+                      />
+                      <span>
+                        {reading.latitude}, {reading.longitude}
+                      </span>
                     </p>
-                    <p className="mt-1 text-xs text-ink-soft">
-                      {reading.device?.model ?? "Perangkat tidak diketahui"}
-                    </p>
-                    <StatusBadge
-                      label="Terpantau"
-                      variant="success"
-                      className="mt-2"
-                    />
+                  </div>
+
+                  <div className="flex shrink-0 flex-col items-end gap-1">
+                    <span className="text-xs font-medium tabular-nums text-ink">
+                      {new Date(reading.recorded_at).toLocaleTimeString("id-ID", {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}{" "}
+                      WIB
+                    </span>
+                    <StatusBadge label="Terpantau" variant="success" />
                   </div>
                 </li>
               ))}
@@ -347,17 +420,18 @@ export default function DashboardPage() {
         </Panel>
       </div>
 
-      <Panel padded={false}>
-        <div className="p-5 sm:p-6">
+      <Panel padded={false} className="overflow-hidden">
+        <div className="border-b border-line bg-surface-muted/45 px-5 py-4 sm:px-6">
           <SectionHeader
             title="Laporan Insiden Terbaru"
             description="Laporan yang membutuhkan perhatian."
             action={
               <Link
                 href="/incidents"
-                className="text-sm font-semibold text-primary transition hover:text-primary-dark"
+                className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink transition-colors hover:border-line-strong hover:bg-surface-muted"
               >
-                Lihat semua
+                <span>Lihat semua</span>
+                <ArrowUpRight aria-hidden="true" className="size-3.5" />
               </Link>
             }
             className="mb-0"
@@ -367,32 +441,37 @@ export default function DashboardPage() {
           <EmptyState
             title="Tidak ada laporan terbaru"
             description="Belum ada laporan insiden yang masuk."
-            className="rounded-none border-0 border-t border-line shadow-none"
+            className="rounded-none border-0 shadow-none"
           />
         ) : (
           <ul className="divide-y divide-line">
             {summary.latestIncidentReports.map((report) => (
               <li
                 key={report.report_id}
-                className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6"
+                className="flex flex-col gap-3 px-5 py-4 transition-colors hover:bg-surface-muted/35 sm:flex-row sm:items-center sm:justify-between sm:px-6"
               >
-                <div className="flex min-w-0 items-start gap-3">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
-                    <ClipboardList aria-hidden="true" className="size-5" />
-                  </span>
-                  <div className="min-w-0">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                     <p className="truncate text-sm font-semibold text-ink">
-                      {report.incident_type.replaceAll("_", " ")}
-                      {report.animal_code ? ` - ${report.animal_code}` : ""}
+                      {formatIncidentTitle(report.incident_type)}
                     </p>
-                    <p className="mt-1 text-sm text-ink-soft">{report.description}</p>
-                    <p className="mt-1 text-xs text-muted">
-                      Lokasi: {report.location}
-                    </p>
+                    {report.animal_code ? (
+                      <span className="text-xs tabular-nums text-muted">
+                        · {report.animal_code}
+                      </span>
+                    ) : null}
                   </div>
+                  <p className="mt-1 text-sm text-ink-soft">{report.description}</p>
+                  <p className="mt-1.5 flex items-center gap-1.5 text-xs text-muted">
+                    <MapPin
+                      aria-hidden="true"
+                      className="size-3.5 shrink-0 text-primary"
+                    />
+                    <span>{report.location}</span>
+                  </p>
                 </div>
-                <div className="flex flex-wrap items-center gap-3 sm:justify-end">
-                  <span className="text-xs text-muted">
+                <div className="flex shrink-0 flex-wrap items-center gap-3 sm:flex-col sm:items-end sm:gap-1">
+                  <span className="text-xs tabular-nums text-muted">
                     {formatDate(report.timestamp)}
                   </span>
                   <StatusBadge
