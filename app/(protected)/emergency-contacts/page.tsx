@@ -44,27 +44,29 @@ export default function EmergencyContactsPage() {
       {routes.length > 0 ? (
         <nav
           aria-label="Pilih koridor jalur"
-          className="flex flex-wrap items-center gap-2"
+          className="max-w-full overflow-x-auto pb-1"
         >
-          {routes.map((route) => {
-            const selected = route.slug === activeSlug;
-            return (
-              <button
-                key={route.route_id}
-                type="button"
-                onClick={() => setSelectedSlug(route.slug)}
-                aria-pressed={selected}
-                className={cn(
-                  "shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors",
-                  selected
-                    ? "border-primary bg-primary/15 text-ink"
-                    : "border-border bg-surface text-ink hover:border-line-strong hover:bg-surface-muted",
-                )}
-              >
-                {route.name}
-              </button>
-            );
-          })}
+          <div className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface/90 p-1 backdrop-blur-sm">
+            {routes.map((route) => {
+              const selected = route.slug === activeSlug;
+              return (
+                <button
+                  key={route.route_id}
+                  type="button"
+                  onClick={() => setSelectedSlug(route.slug)}
+                  aria-pressed={selected}
+                  className={cn(
+                    "shrink-0 rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
+                    selected
+                      ? "bg-[var(--cta-bg,var(--primary))] text-[var(--cta-ink,#ffffff)]"
+                      : "text-ink hover:bg-surface-muted",
+                  )}
+                >
+                  {route.name}
+                </button>
+              );
+            })}
+          </div>
         </nav>
       ) : null}
 

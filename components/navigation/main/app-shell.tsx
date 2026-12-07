@@ -100,26 +100,28 @@ export function AppShell({ user, children }: AppShellProps) {
               {moduleSubItems.length > 0 ? (
                 <nav
                   aria-label={locale === "en" ? "Module pages" : "Sub-halaman modul"}
-                  className="mb-6 flex items-center gap-2 overflow-x-auto pb-1 print:hidden"
+                  className="mb-6 max-w-full overflow-x-auto pb-1 print:hidden"
                 >
-                  {moduleSubItems.map((sub) => {
-                    const isActive = sub.href === activeSubHref;
-                    return (
-                      <Link
-                        key={sub.href}
-                        href={sub.href}
-                        aria-current={isActive ? "page" : undefined}
-                        className={cn(
-                          "shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors",
-                          isActive
-                            ? "border-primary bg-primary/15 text-ink"
-                            : "border-border bg-surface text-ink hover:border-line-strong hover:bg-surface-muted",
-                        )}
-                      >
-                        {getNavLabel(locale, sub.href, sub.label)}
-                      </Link>
-                    );
-                  })}
+                  <div className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface/90 p-1 backdrop-blur-sm">
+                    {moduleSubItems.map((sub) => {
+                      const isActive = sub.href === activeSubHref;
+                      return (
+                        <Link
+                          key={sub.href}
+                          href={sub.href}
+                          aria-current={isActive ? "page" : undefined}
+                          className={cn(
+                            "shrink-0 rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
+                            isActive
+                              ? "bg-[var(--cta-bg,var(--primary))] text-[var(--cta-ink,#ffffff)]"
+                              : "text-ink hover:bg-surface-muted",
+                          )}
+                        >
+                          {getNavLabel(locale, sub.href, sub.label)}
+                        </Link>
+                      );
+                    })}
+                  </div>
                 </nav>
               ) : null}
               {children}
