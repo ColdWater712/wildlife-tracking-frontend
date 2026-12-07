@@ -44,7 +44,7 @@ export default function EmergencyContactsPage() {
       {routes.length > 0 ? (
         <nav
           aria-label="Pilih koridor jalur"
-          className="flex items-center gap-5 overflow-x-auto border-b border-line"
+          className="flex flex-wrap items-center gap-2"
         >
           {routes.map((route) => {
             const selected = route.slug === activeSlug;
@@ -55,10 +55,10 @@ export default function EmergencyContactsPage() {
                 onClick={() => setSelectedSlug(route.slug)}
                 aria-pressed={selected}
                 className={cn(
-                  "-mb-px shrink-0 border-b-2 pb-2.5 pt-1 text-sm font-medium transition-colors",
+                  "shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors",
                   selected
-                    ? "border-primary font-semibold text-ink"
-                    : "border-transparent text-muted hover:border-line-strong/40 hover:text-ink",
+                    ? "border-primary bg-primary/15 text-ink"
+                    : "border-border bg-surface text-ink hover:border-line-strong hover:bg-surface-muted",
                 )}
               >
                 {route.name}

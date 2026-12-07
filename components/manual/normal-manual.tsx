@@ -72,18 +72,17 @@ export function NormalManualView({
             displayedChapters.map((chapter) => (
               <article
                 key={chapter.id}
-                className="rounded-lg border border-line bg-surface p-6 sm:p-8"
+                className="ui-panel p-6 sm:p-8"
               >
-                <p className="text-xs font-semibold text-primary">
+                <h2 className="text-2xl font-semibold tracking-tight text-ink">
+                  {chapter.title[locale]}
+                </h2>
+                <p className="mt-1 text-xs font-medium text-ink">
                   {locale === "en" ? `Part ${Number(chapter.number)}` : `Bagian ${Number(chapter.number)}`}
                   {" · "}
                   {chapter.roles.map((r) => r[locale]).join(", ")}
                 </p>
-
-                <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-ink">
-                  {chapter.title[locale]}
-                </h2>
-                <p className="mt-1 text-[15px] text-muted">{chapter.subtitle[locale]}</p>
+                <p className="mt-2 text-[15px] text-ink">{chapter.subtitle[locale]}</p>
 
                 <p className="mt-5 border-b border-line pb-5 text-[15px] leading-7 text-ink-soft">
                   {chapter.summary[locale]}

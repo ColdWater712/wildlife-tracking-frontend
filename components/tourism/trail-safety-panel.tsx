@@ -15,6 +15,7 @@ import {
   Wifi,
 } from "lucide-react";
 
+import { StatusBadge, type BadgeVariant } from "@/components/status";
 import { useToast } from "@/components/toast";
 import { EmergencyCallModal } from "@/components/tourism/emergency-call-modal";
 import { useRouteSafety, useSendEmergencyAlert } from "@/hooks/use-tourism";
@@ -35,10 +36,10 @@ const EMERGENCY_TYPES: { value: TYPE_EMERGENCY_ALERT_PAYLOAD["emergency_type"]; 
   { value: "lainnya", label: "Keadaan Darurat Lainnya" },
 ];
 
-const STATUS_BADGE: Record<"aman" | "waspada" | "darurat", { label: string; cls: string }> = {
-  aman: { label: "JALUR AMAN", cls: "bg-success-soft text-success border-success/30" },
-  waspada: { label: "WASPADA AI", cls: "bg-warning-soft text-warning border-warning/30" },
-  darurat: { label: "SIAGA DARURAT", cls: "bg-danger-soft text-danger border-danger/40" },
+const STATUS_BADGE: Record<"aman" | "waspada" | "darurat", { label: string; variant: BadgeVariant }> = {
+  aman: { label: "Jalur Aman", variant: "success" },
+  waspada: { label: "Waspada AI", variant: "warning" },
+  darurat: { label: "Siaga Darurat", variant: "danger" },
 };
 
 export function TrailSafetyPanel({ slug }: { slug: string }) {
@@ -124,14 +125,12 @@ export function TrailSafetyPanel({ slug }: { slug: string }) {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className={`rounded-full border px-3 py-1 text-xs font-bold ${badge.cls}`}>
-              {badge.label}
-            </span>
+          <div className="flex items-center gap-3">
+            <StatusBadge label={badge.label} variant={badge.variant} />
             <button
               type="button"
               onClick={() => setSosOpen((prev) => !prev)}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-danger px-3.5 text-xs font-bold text-white shadow-sm transition hover:opacity-90"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-danger px-3.5 text-xs font-medium text-white transition-opacity hover:opacity-90"
             >
               <Siren className="size-4" />
               {sosOpen ? "Tutup Form SOS" : "Kirim Sinyal Darurat (SOS)"}
@@ -247,10 +246,11 @@ export function TrailSafetyPanel({ slug }: { slug: string }) {
                     </div>
                     <p className="mt-1 text-sm leading-6 text-ink-soft">{alert.summary}</p>
                   </div>
-                  <span className="shrink-0 self-start rounded-md bg-danger-soft px-2.5 py-1 text-xs font-semibold text-danger">
-                    {alert.threat_level}
-                    {alert.confidence !== null ? ` (${alert.confidence}%)` : ""}
-                  </span>
+                  <StatusBadge
+                    label={`${alert.threat_level}${alert.confidence !== null ? ` (${alert.confidence}%)` : ""}`}
+                    variant={alert.threat_level === "critical" || alert.threat_level === "high" ? "danger" : "warning"}
+                    className="shrink-0 self-start"
+                  />
                 </li>
               ))}
             </ul>
@@ -274,31 +274,31 @@ export function TrailSafetyPanel({ slug }: { slug: string }) {
           {safety.post_details.map((post) => (
             <li key={post.code} className="grid gap-3 py-4 md:grid-cols-[200px_1fr]">
               <div>
-                <p className="text-xs font-semibold text-primary">
+                <h3 className="text-sm font-semibold text-ink">{post.name}</h3>
+                <p className="mt-1 text-xs tabular-nums text-ink">
                   {post.code} · {post.elevation_m} mdpl · {post.distance_km} km
                 </p>
-                <h3 className="mt-0.5 text-sm font-bold text-ink">{post.name}</h3>
               </div>
 
               <div className="space-y-2">
-                <dl className="grid gap-2 text-sm text-ink-soft sm:grid-cols-3">
+                <dl className="grid gap-2 text-sm text-ink sm:grid-cols-3">
                   <div className="flex items-start gap-2">
-                    <Droplets className="mt-0.5 size-4 shrink-0 text-sky-600" />
+                    <Droplets className="mt-0.5 size-4 shrink-0 text-ink" strokeWidth={1.75} />
                     <span>{post.water_source}</span>
                   </div>
                   <div className="flex items-start gap-2">
-                    <Wifi className="mt-0.5 size-4 shrink-0 text-emerald-600" />
+                    <Wifi className="mt-0.5 size-4 shrink-0 text-ink" strokeWidth={1.75} />
                     <span>{post.signal}</span>
                   </div>
                   <div className="flex items-start gap-2">
-                    <Users className="mt-0.5 size-4 shrink-0 text-amber-600" />
+                    <Users className="mt-0.5 size-4 shrink-0 text-ink" strokeWidth={1.75} />
                     <span>Kapasitas: {post.capacity}</span>
                   </div>
                 </dl>
-                {post.notes ? <p className="text-xs leading-5 text-muted">{post.notes}</p> : null}
+                {post.notes ? <p className="text-xs leading-5 text-ink">{post.notes}</p> : null}
                 {post.facilities.length > 0 ? (
-                  <p className="text-xs text-muted">
-                    <span className="font-semibold text-ink-soft">Fasilitas:</span>{" "}
+                  <p className="text-xs text-ink">
+                    <span className="font-semibold">Fasilitas:</span>{" "}
                     {post.facilities.join(" · ")}
                   </p>
                 ) : null}
@@ -328,26 +328,26 @@ export function TrailSafetyPanel({ slug }: { slug: string }) {
             >
               <div className="min-w-0 flex-1 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-sm font-bold text-ink">{contact.name}</h3>
-                  <span className="text-xs text-muted">· {contact.available}</span>
+                  <h3 className="text-sm font-semibold text-ink">{contact.name}</h3>
+                  <span className="text-xs text-ink">· {contact.available}</span>
                 </div>
-                <p className="text-xs font-medium text-primary">{contact.role}</p>
-                <p className="text-xs text-ink-soft">
+                <p className="text-xs font-medium text-ink">{contact.role}</p>
+                <p className="text-xs text-ink">
                   {contact.location}
                   {contact.radio_channel ? (
-                    <span className="ml-2 inline-flex items-center gap-1 text-muted">
-                      <Radio className="size-3 text-primary" />
+                    <span className="ml-2 inline-flex items-center gap-1 text-ink">
+                      <Radio className="size-3.5 text-ink" strokeWidth={1.75} />
                       {contact.radio_channel}
                     </span>
                   ) : null}
                 </p>
-                {contact.notes ? <p className="text-xs text-muted">{contact.notes}</p> : null}
+                {contact.notes ? <p className="text-xs text-ink">{contact.notes}</p> : null}
               </div>
 
               <button
                 type="button"
                 onClick={() => setActiveCall(contact)}
-                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-primary px-3.5 text-xs font-semibold text-white transition hover:bg-primary-dark"
+                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[var(--cta-bg,var(--primary))] px-3.5 text-xs font-medium text-[var(--cta-ink,#ffffff)] transition-opacity hover:opacity-90"
               >
                 <PhoneCall className="size-3.5" />
                 <span>Hubungi {contact.phone}</span>

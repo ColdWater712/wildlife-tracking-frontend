@@ -1,5 +1,7 @@
 "use client";
 
+import { StatusBadge } from "@/components/status";
+
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import {
@@ -260,16 +262,15 @@ export default function AnimalListPage() {
 
       <section className="ui-panel overflow-hidden">
         <div className="flex flex-col gap-3 border-b border-line px-5 py-5 sm:px-6">
-          <div>
-            <h2 className="text-base font-bold text-ink">Daftar Individu Satwa</h2>
-            <p className="mt-1 text-sm text-muted">
-              Menampilkan {filteredAnimals.length} dari {animals.length} data satwa.
-            </p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-base font-semibold text-ink">Daftar Individu Satwa</h2>
+              <p className="mt-1 text-sm text-ink">
+                Menampilkan {filteredAnimals.length} dari {animals.length} data satwa.
+              </p>
+            </div>
+            <StatusBadge label="Data API" variant="info" />
           </div>
-          <span className="inline-flex w-fit items-center gap-2 rounded-full bg-primary-soft px-3 py-1.5 text-xs font-semibold text-primary-dark">
-            <span aria-hidden="true" className="size-2 rounded-full bg-primary" />
-            Data API
-          </span>
         </div>
 
         <div className="p-4 sm:p-5">
