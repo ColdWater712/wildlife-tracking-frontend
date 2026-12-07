@@ -3,10 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import {
-  AlertTriangle,
   ArrowRight,
   ArrowUpRight,
-  BatteryLow,
   ChevronRight,
   ClipboardList,
   Leaf,
@@ -16,7 +14,6 @@ import {
   Radio,
   ScanEye,
   ShieldAlert,
-  SignalLow,
 } from "lucide-react";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
@@ -62,53 +59,13 @@ const ROLE_LABELS: Record<TYPE_USER_ROLE, string> = {
   pengunjung: "Pengunjung",
 };
 
-const QUICK_MENU_GROUPS = [
-  {
-    label: "Pemantauan & Lapangan",
-    items: [
-      {
-        href: "/tracking/live-map",
-        title: "Peta Pelacakan Live",
-        description: "Koordinat satwa & rute patroli real-time",
-        icon: Map,
-      },
-      {
-        href: "/animals",
-        title: "Data Satwa",
-        description: "Profil individu & riwayat pemantauan",
-        icon: PawPrint,
-      },
-      {
-        href: "/devices",
-        title: "Perangkat GPS",
-        description: "Status baterai, sinyal & kalibrasi collar",
-        icon: Radio,
-      },
-      {
-        href: "/incidents",
-        title: "Laporan Insiden",
-        description: "Catatan kejadian & tindak lanjut lapangan",
-        icon: ClipboardList,
-      },
-    ],
-  },
-  {
-    label: "Analisis & Darurat",
-    items: [
-      {
-        href: "/ai/vision",
-        title: "Analisis AI Vision",
-        description: "Verifikasi deteksi satwa & suara ancaman",
-        icon: ScanEye,
-      },
-      {
-        href: "/emergency-contacts",
-        title: "Kontak Darurat & SOS",
-        description: "Posko BBTNGL, radio VHF & alert jalur",
-        icon: ShieldAlert,
-      },
-    ],
-  },
+const QUICK_MENU = [
+  { href: "/tracking/live-map", title: "Peta Pelacakan", icon: Map },
+  { href: "/animals", title: "Data Satwa", icon: PawPrint },
+  { href: "/devices", title: "Perangkat GPS", icon: Radio },
+  { href: "/incidents", title: "Laporan Insiden", icon: ClipboardList },
+  { href: "/ai/vision", title: "Analisis AI", icon: ScanEye },
+  { href: "/emergency-contacts", title: "Kontak Darurat", icon: ShieldAlert },
 ];
 
 const deviceVariant = (condition: string): BadgeVariant => {
@@ -128,8 +85,8 @@ const syncVariant = (status: string): BadgeVariant => {
 
 const syncLabel = (status: string): string => {
   if (status === "synced") return "Tersinkron";
-  if (status === "pending_sync") return "Menunggu Sinkron";
-  return "Gagal Sinkron";
+  if (status === "pending_sync") return "Menunggu";
+  return "Gagal";
 };
 
 const formatIncidentTitle = (value: string): string => {
@@ -148,7 +105,7 @@ function MiniBatteryMeter({ level }: { level: number }) {
   return (
     <span
       aria-hidden="true"
-      className="inline-grid w-10 grid-cols-5 gap-0.5 align-middle"
+      className="inline-grid w-9 grid-cols-5 gap-0.5 align-middle"
     >
       {Array.from({ length: 5 }, (_, index) => (
         <span
@@ -186,503 +143,379 @@ export default function DashboardPage() {
   }
 
   const summary = data?.data ?? EMPTY_DASHBOARD_SUMMARY;
-  const isEmpty =
-    summary.totalAnimals === 0 &&
-    summary.totalSpecies === 0 &&
-    summary.totalDevices === 0;
-
-  const activeAnimalPct =
-    summary.totalAnimals > 0
-      ? Math.round((summary.activeAnimals / summary.totalAnimals) * 100)
-      : 0;
-
   const tabAction =
     activeTab === "locations"
-      ? { href: "/tracking/live-map", label: "Buka peta" }
+      ? { href: "/tracking/live-map", label: "Buka Peta" }
       : activeTab === "alerts"
-        ? { href: "/devices", label: "Kelola perangkat" }
-        : { href: "/incidents", label: "Semua insiden" };
+        ? { href: "/devices", label: "Semua Perangkat" }
+        : { href: "/incidents", label: "Semua Insiden" };
 
   return (
-    <div className="flex flex-col gap-6 pb-8">
-      {/* 1. Compact Header */}
-      <header className="flex flex-col gap-3 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
-        <div className="min-w-0">
-          <h2 className="text-2xl font-semibold tracking-tight text-ink sm:text-[1.75rem] sm:leading-tight">
-            {ROLE_LABELS[role]} Dashboard
-          </h2>
-          <p className="mt-1 max-w-2xl text-sm leading-6 text-muted">
-            Ringkasan pemantauan satwa liar, status perangkat pelacak GPS, dan pintasan modul operasional.
-          </p>
-        </div>
+    <div className="flex flex-col gap-5 pb-8">
+      {/* Minimal Header */}
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-xl font-semibold tracking-tight text-ink sm:text-2xl">
+          {ROLE_LABELS[role]}
+        </h2>
 
         <Link
           href="/tracking/live-map"
-          className="inline-flex h-10 shrink-0 items-center gap-2 rounded-lg bg-[var(--cta-bg,var(--primary))] px-4 text-sm font-semibold text-[var(--cta-ink,#ffffff)] transition-opacity hover:opacity-90"
+          className="inline-flex h-9 shrink-0 items-center gap-2 rounded-lg bg-[var(--cta-bg,var(--primary))] px-3.5 text-xs font-semibold text-[var(--cta-ink,#ffffff)] transition-opacity hover:opacity-90"
         >
-          <span>Buka Live Map &amp; 3D</span>
-          <ArrowRight aria-hidden="true" className="size-4" />
+          <span>Live Map &amp; 3D</span>
+          <ArrowRight aria-hidden="true" className="size-3.5" />
         </Link>
       </header>
 
-      {/* 2. Unified Interactive Telemetry Strip (1 cohesive surface instead of 4 generic boxes) */}
+      {/* Compact 4-Metric Strip */}
       <section
-        aria-label="Ringkasan Pemantauan"
-        className="ui-panel grid grid-cols-1 divide-y divide-line overflow-hidden sm:grid-cols-2 sm:divide-y-0 xl:grid-cols-4 xl:divide-x"
+        aria-label="Ringkasan"
+        className="ui-panel grid grid-cols-2 divide-x divide-y divide-line overflow-hidden xl:grid-cols-4 xl:divide-y-0"
       >
         <Link
           href="/animals"
-          className="group flex flex-col justify-between gap-3 p-5 transition-colors hover:bg-surface-muted/45 sm:border-b sm:border-r sm:border-line xl:border-b-0 xl:border-r-0"
+          className="group flex flex-col gap-1.5 px-4 py-3.5 transition-colors hover:bg-surface-muted/45 sm:px-5 sm:py-4"
         >
-          <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-2 text-xs font-medium text-muted">
+          <span className="flex items-center justify-between text-xs text-muted">
+            <span className="inline-flex items-center gap-1.5">
               <PawPrint aria-hidden="true" className="size-3.5 text-ink" />
-              <span>Total Satwa</span>
+              <span>Satwa</span>
             </span>
-            <ArrowUpRight
-              aria-hidden="true"
-              className="size-3.5 text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink"
-            />
-          </div>
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="text-3xl font-bold tracking-tight text-ink tabular-nums">
+            <ArrowUpRight aria-hidden="true" className="size-3.5 opacity-60 group-hover:opacity-100" />
+          </span>
+          <div className="flex items-baseline gap-2">
+            <span className="text-2xl font-bold tracking-tight text-ink tabular-nums">
               {summary.totalAnimals.toLocaleString()}
             </span>
             <span className="text-xs font-medium text-success tabular-nums">
-              {summary.activeAnimals} aktif ({activeAnimalPct}%)
+              {summary.activeAnimals} aktif
             </span>
           </div>
         </Link>
 
         <Link
           href="/species"
-          className="group flex flex-col justify-between gap-3 p-5 transition-colors hover:bg-surface-muted/45 sm:border-b sm:border-line xl:border-b-0"
+          className="group flex flex-col gap-1.5 px-4 py-3.5 transition-colors hover:bg-surface-muted/45 sm:px-5 sm:py-4"
         >
-          <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-2 text-xs font-medium text-muted">
+          <span className="flex items-center justify-between text-xs text-muted">
+            <span className="inline-flex items-center gap-1.5">
               <Leaf aria-hidden="true" className="size-3.5 text-ink" />
-              <span>Spesies Terpantau</span>
+              <span>Spesies</span>
             </span>
-            <ArrowUpRight
-              aria-hidden="true"
-              className="size-3.5 text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink"
-            />
-          </div>
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="text-3xl font-bold tracking-tight text-ink tabular-nums">
-              {summary.totalSpecies.toLocaleString()}
-            </span>
-            <span className="text-xs text-muted">Endemik TNGL</span>
-          </div>
+            <ArrowUpRight aria-hidden="true" className="size-3.5 opacity-60 group-hover:opacity-100" />
+          </span>
+          <span className="text-2xl font-bold tracking-tight text-ink tabular-nums">
+            {summary.totalSpecies.toLocaleString()}
+          </span>
         </Link>
 
         <Link
           href="/devices"
-          className="group flex flex-col justify-between gap-3 p-5 transition-colors hover:bg-surface-muted/45 sm:border-r sm:border-line xl:border-r-0"
+          className="group flex flex-col gap-1.5 px-4 py-3.5 transition-colors hover:bg-surface-muted/45 sm:px-5 sm:py-4"
         >
-          <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-2 text-xs font-medium text-muted">
+          <span className="flex items-center justify-between text-xs text-muted">
+            <span className="inline-flex items-center gap-1.5">
               <Radio aria-hidden="true" className="size-3.5 text-ink" />
-              <span>Perangkat GPS</span>
+              <span>Perangkat</span>
             </span>
-            <ArrowUpRight
-              aria-hidden="true"
-              className="size-3.5 text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink"
-            />
-          </div>
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="text-3xl font-bold tracking-tight text-ink tabular-nums">
+            <ArrowUpRight aria-hidden="true" className="size-3.5 opacity-60 group-hover:opacity-100" />
+          </span>
+          <div className="flex items-baseline gap-2">
+            <span className="text-2xl font-bold tracking-tight text-ink tabular-nums">
               {summary.totalDevices.toLocaleString()}
             </span>
-            <span
-              className={cn(
-                "text-xs font-medium tabular-nums",
-                summary.lowBatteryDevices > 0 ? "text-warning" : "text-success",
-              )}
-            >
-              {summary.lowBatteryDevices > 0
-                ? `${summary.lowBatteryDevices} baterai rendah`
-                : "Semua normal"}
-            </span>
+            {summary.lowBatteryDevices > 0 ? (
+              <span className="text-xs font-medium text-warning tabular-nums">
+                {summary.lowBatteryDevices} rendah
+              </span>
+            ) : null}
           </div>
         </Link>
 
         <Link
           href="/tracking/live-map"
-          className="group flex flex-col justify-between gap-3 p-5 transition-colors hover:bg-surface-muted/45"
+          className="group flex flex-col gap-1.5 px-4 py-3.5 transition-colors hover:bg-surface-muted/45 sm:px-5 sm:py-4"
         >
-          <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-2 text-xs font-medium text-muted">
+          <span className="flex items-center justify-between text-xs text-muted">
+            <span className="inline-flex items-center gap-1.5">
               <MapPin aria-hidden="true" className="size-3.5 text-ink" />
-              <span>Pembacaan GPS</span>
+              <span>Data GPS</span>
             </span>
-            <ArrowUpRight
-              aria-hidden="true"
-              className="size-3.5 text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink"
-            />
-          </div>
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="text-3xl font-bold tracking-tight text-ink tabular-nums">
-              {summary.totalReadings.toLocaleString()}
-            </span>
-            <span className="text-xs text-muted">Titik terekam</span>
-          </div>
+            <ArrowUpRight aria-hidden="true" className="size-3.5 opacity-60 group-hover:opacity-100" />
+          </span>
+          <span className="text-2xl font-bold tracking-tight text-ink tabular-nums">
+            {summary.totalReadings.toLocaleString()}
+          </span>
         </Link>
       </section>
 
-      {/* 3. Asymmetric 2-Column Workspace: Left = Priority Alert + Interactive Live Feed, Right = Sticky Quick Menu */}
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_340px] xl:items-start">
-        <div className="flex min-w-0 flex-col gap-5">
-          {/* Compact Urgent Device Alert Banner (always visible above feed when alerts exist) */}
-          {summary.deviceAlerts.length > 0 && activeTab !== "alerts" ? (
-            <div className="ui-panel flex flex-col gap-3 border-l-2 border-l-danger px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex min-w-0 items-start gap-3">
-                <AlertTriangle
-                  aria-hidden="true"
-                  className="mt-0.5 size-4 shrink-0 text-danger"
-                />
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-ink">
-                    {summary.deviceAlerts.length} perangkat GPS memerlukan pemeriksaan
-                  </p>
-                  <p className="mt-0.5 truncate text-xs text-muted">
-                    {summary.deviceAlerts
-                      .slice(0, 2)
-                      .map(
-                        (a) =>
-                          `${a.model} (Satwa #${a.animal_id ?? "-"} · ${
-                            a.battery_level !== null && a.battery_level < 20
-                              ? `Baterai ${a.battery_level}%`
-                              : deviceConditionLabel(a.device_condition)
-                          })`,
-                      )
-                      .join("  ·  ")}
-                  </p>
-                </div>
-              </div>
+      {/* Main Table + Concise Quick Menu */}
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_270px] xl:items-start">
+        <section className="ui-panel overflow-hidden">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-muted/45 px-4 py-2.5">
+            <div
+              role="tablist"
+              aria-label="Data ringkasan"
+              className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface p-1"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "locations"}
+                onClick={() => setActiveTab("locations")}
+                className={cn(
+                  "rounded-md px-3 py-1 text-xs font-medium transition-colors",
+                  activeTab === "locations"
+                    ? "bg-[var(--cta-bg,var(--primary))] text-[var(--cta-ink,#ffffff)]"
+                    : "text-ink hover:bg-surface-muted",
+                )}
+              >
+                Lokasi GPS ({summary.latestReadings.length})
+              </button>
 
               <button
                 type="button"
+                role="tab"
+                aria-selected={activeTab === "alerts"}
                 onClick={() => setActiveTab("alerts")}
-                className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-border bg-surface px-3 text-xs font-semibold text-ink transition-colors hover:border-line-strong hover:bg-surface-muted"
+                className={cn(
+                  "rounded-md px-3 py-1 text-xs font-medium transition-colors",
+                  activeTab === "alerts"
+                    ? "bg-[var(--cta-bg,var(--primary))] text-[var(--cta-ink,#ffffff)]"
+                    : "text-ink hover:bg-surface-muted",
+                )}
               >
-                <span>Periksa sekarang</span>
-                <ArrowRight aria-hidden="true" className="size-3.5" />
+                Peringatan{" "}
+                <span
+                  className={cn(
+                    "tabular-nums",
+                    activeTab !== "alerts" && summary.deviceAlerts.length > 0 && "text-danger font-semibold",
+                  )}
+                >
+                  ({summary.deviceAlerts.length})
+                </span>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "incidents"}
+                onClick={() => setActiveTab("incidents")}
+                className={cn(
+                  "rounded-md px-3 py-1 text-xs font-medium transition-colors",
+                  activeTab === "incidents"
+                    ? "bg-[var(--cta-bg,var(--primary))] text-[var(--cta-ink,#ffffff)]"
+                    : "text-ink hover:bg-surface-muted",
+                )}
+              >
+                Insiden ({summary.latestIncidentReports.length})
               </button>
             </div>
-          ) : null}
 
-          {/* Unified Interactive Live Activity Console */}
-          <section className="ui-panel overflow-hidden">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface-muted/45 px-4 py-3 sm:px-5">
-              <div
-                role="tablist"
-                aria-label="Aktivitas pemantauan"
-                className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-border bg-surface p-1"
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === "locations"}
-                  onClick={() => setActiveTab("locations")}
-                  className={cn(
-                    "rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
-                    activeTab === "locations"
-                      ? "bg-[var(--cta-bg,var(--primary))] text-[var(--cta-ink,#ffffff)]"
-                      : "text-ink hover:bg-surface-muted",
-                  )}
-                >
-                  Lokasi GPS
-                  <span className="ml-1.5 tabular-nums opacity-80">
-                    {summary.latestReadings.length}
-                  </span>
-                </button>
+            <Link
+              href={tabAction.href}
+              className="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink transition-colors hover:border-line-strong hover:bg-surface-muted"
+            >
+              <span>{tabAction.label}</span>
+              <ArrowUpRight aria-hidden="true" className="size-3.5" />
+            </Link>
+          </div>
 
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === "alerts"}
-                  onClick={() => setActiveTab("alerts")}
-                  className={cn(
-                    "rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
-                    activeTab === "alerts"
-                      ? "bg-[var(--cta-bg,var(--primary))] text-[var(--cta-ink,#ffffff)]"
-                      : "text-ink hover:bg-surface-muted",
-                  )}
-                >
-                  Peringatan Perangkat
-                  <span
-                    className={cn(
-                      "ml-1.5 tabular-nums",
-                      activeTab === "alerts"
-                        ? "opacity-90"
-                        : summary.deviceAlerts.length > 0
-                          ? "font-semibold text-danger"
-                          : "opacity-80",
-                    )}
-                  >
-                    {summary.deviceAlerts.length}
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === "incidents"}
-                  onClick={() => setActiveTab("incidents")}
-                  className={cn(
-                    "rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
-                    activeTab === "incidents"
-                      ? "bg-[var(--cta-bg,var(--primary))] text-[var(--cta-ink,#ffffff)]"
-                      : "text-ink hover:bg-surface-muted",
-                  )}
-                >
-                  Laporan Insiden
-                  <span className="ml-1.5 tabular-nums opacity-80">
-                    {summary.latestIncidentReports.length}
-                  </span>
-                </button>
-              </div>
-
-              <Link
-                href={tabAction.href}
-                className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink transition-colors hover:border-line-strong hover:bg-surface-muted"
-              >
-                <span>{tabAction.label}</span>
-                <ArrowUpRight aria-hidden="true" className="size-3.5" />
-              </Link>
-            </div>
-
-            {activeTab === "locations" ? (
-              summary.latestReadings.length === 0 ? (
-                <EmptyState
-                  title="Belum ada data GPS"
-                  description="Tidak ada pembacaan GPS yang tersedia saat ini."
-                  className="rounded-none border-0 shadow-none"
-                />
-              ) : (
-                <ul className="divide-y divide-line">
-                  {summary.latestReadings.map((reading, index) => (
-                    <li
-                      key={`${reading.reading_id}-${index}`}
-                      className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 transition-colors hover:bg-surface-muted/35 sm:px-6"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
-                          <p className="truncate text-sm font-semibold text-ink">
-                            {reading.device?.animal?.name_animal ??
-                              reading.device?.animal?.name ??
-                              `Device ${reading.device_id}`}
-                          </p>
-                          <span className="text-xs text-muted">
-                            · {reading.device?.model ?? "Perangkat tidak diketahui"}
-                          </span>
-                        </div>
-                        <p className="mt-1.5 flex items-center gap-1.5 text-xs tabular-nums text-muted">
-                          <MapPin
-                            aria-hidden="true"
-                            className="size-3.5 shrink-0 text-primary"
-                          />
-                          <span>
-                            {reading.latitude}, {reading.longitude}
-                          </span>
-                        </p>
-                      </div>
-
-                      <div className="flex shrink-0 flex-col items-end gap-1">
-                        <span className="text-xs font-medium tabular-nums text-ink">
+          {activeTab === "locations" ? (
+            summary.latestReadings.length === 0 ? (
+              <EmptyState
+                title="Belum ada data GPS"
+                description="Belum ada pembacaan."
+                className="rounded-none border-0 shadow-none"
+              />
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full border-collapse text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-line bg-surface-muted/25 text-xs font-semibold text-muted">
+                      <th className="px-4 py-2.5">Satwa</th>
+                      <th className="px-4 py-2.5">Perangkat</th>
+                      <th className="px-4 py-2.5">Koordinat</th>
+                      <th className="px-4 py-2.5">Waktu</th>
+                      <th className="px-4 py-2.5 text-right">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-line">
+                    {summary.latestReadings.map((reading, index) => (
+                      <tr
+                        key={`${reading.reading_id}-${index}`}
+                        className="transition-colors hover:bg-surface-muted/35"
+                      >
+                        <td className="whitespace-nowrap px-4 py-3 font-semibold text-ink">
+                          {reading.device?.animal?.name_animal ??
+                            reading.device?.animal?.name ??
+                            `Device ${reading.device_id}`}
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3 text-xs text-muted">
+                          {reading.device?.model ?? "-"}
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3 text-xs tabular-nums text-ink">
+                          {reading.latitude}, {reading.longitude}
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3 text-xs tabular-nums text-ink">
                           {new Date(reading.recorded_at).toLocaleTimeString("id-ID", {
                             hour: "2-digit",
                             minute: "2-digit",
                           })}{" "}
                           WIB
-                        </span>
-                        <StatusBadge label="Terpantau" variant="success" />
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )
-            ) : null}
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3 text-right">
+                          <StatusBadge label="Terpantau" variant="success" />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )
+          ) : null}
 
-            {activeTab === "alerts" ? (
-              summary.deviceAlerts.length === 0 ? (
-                <EmptyState
-                  title="Tidak ada peringatan perangkat"
-                  description="Semua perangkat GPS berfungsi normal."
-                  className="rounded-none border-0 shadow-none"
-                />
-              ) : (
-                <ul className="divide-y divide-line">
-                  {summary.deviceAlerts.map((alert, index) => {
-                    const isLowBattery =
-                      alert.battery_level !== null && alert.battery_level < 20;
-                    const isCritical =
-                      alert.device_condition === "damaged" || isLowBattery;
-
-                    return (
-                      <li
-                        key={`${alert.device_id}-${index}`}
-                        className={cn(
-                          "flex flex-wrap items-center justify-between gap-3 border-l-2 px-5 py-4 transition-colors hover:bg-surface-muted/35 sm:px-6",
-                          isCritical ? "border-l-danger" : "border-l-warning",
-                        )}
-                      >
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
-                            <p className="truncate text-sm font-semibold text-ink">
-                              {alert.model}
-                            </p>
-                            <span className="text-xs tabular-nums text-muted">
-                              · Satwa #{alert.animal_id ?? "-"}
-                            </span>
-                          </div>
-
-                          <div className="mt-2 flex flex-wrap items-center gap-2.5 text-xs text-ink">
+          {activeTab === "alerts" ? (
+            summary.deviceAlerts.length === 0 ? (
+              <EmptyState
+                title="Semua perangkat normal"
+                description="Tidak ada peringatan."
+                className="rounded-none border-0 shadow-none"
+              />
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full border-collapse text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-line bg-surface-muted/25 text-xs font-semibold text-muted">
+                      <th className="px-4 py-2.5">Perangkat</th>
+                      <th className="px-4 py-2.5">Satwa</th>
+                      <th className="px-4 py-2.5">Baterai / Sinyal</th>
+                      <th className="px-4 py-2.5 text-right">Kondisi</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-line">
+                    {summary.deviceAlerts.map((alert, index) => {
+                      const isLowBattery =
+                        alert.battery_level !== null && alert.battery_level < 20;
+                      return (
+                        <tr
+                          key={`${alert.device_id}-${index}`}
+                          className="transition-colors hover:bg-surface-muted/35"
+                        >
+                          <td className="whitespace-nowrap px-4 py-3 font-semibold text-ink">
+                            {alert.model}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3 text-xs tabular-nums text-muted">
+                            #{alert.animal_id ?? "-"}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3 text-xs tabular-nums text-ink">
                             {isLowBattery && alert.battery_level !== null ? (
-                              <>
-                                <BatteryLow
-                                  aria-hidden="true"
-                                  className="size-3.5 shrink-0 text-danger"
-                                />
+                              <span className="inline-flex items-center gap-2">
                                 <MiniBatteryMeter level={alert.battery_level} />
-                                <span className="font-medium tabular-nums">
-                                  Baterai {alert.battery_level}%
-                                </span>
-                              </>
+                                <span>{alert.battery_level}%</span>
+                              </span>
                             ) : (
-                              <>
-                                <SignalLow
-                                  aria-hidden="true"
-                                  className="size-3.5 shrink-0 text-warning"
-                                />
-                                <span className="font-medium">
-                                  Sinyal lemah: {alert.signal_strength ?? "-"}
-                                </span>
-                              </>
+                              <span>Sinyal {alert.signal_strength ?? "-"}</span>
                             )}
-                          </div>
-                        </div>
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3 text-right">
+                            <StatusBadge
+                              label={deviceConditionLabel(alert.device_condition)}
+                              variant={deviceVariant(alert.device_condition)}
+                            />
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )
+          ) : null}
 
-                        <StatusBadge
-                          label={deviceConditionLabel(alert.device_condition)}
-                          variant={deviceVariant(alert.device_condition)}
-                        />
-                      </li>
-                    );
-                  })}
-                </ul>
-              )
-            ) : null}
-
-            {activeTab === "incidents" ? (
-              summary.latestIncidentReports.length === 0 ? (
-                <EmptyState
-                  title="Tidak ada laporan terbaru"
-                  description="Belum ada laporan insiden yang masuk."
-                  className="rounded-none border-0 shadow-none"
-                />
-              ) : (
-                <ul className="divide-y divide-line">
-                  {summary.latestIncidentReports.map((report) => (
-                    <li
-                      key={report.report_id}
-                      className="flex flex-col gap-3 px-5 py-4 transition-colors hover:bg-surface-muted/35 sm:flex-row sm:items-center sm:justify-between sm:px-6"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                          <p className="truncate text-sm font-semibold text-ink">
-                            {formatIncidentTitle(report.incident_type)}
-                          </p>
+          {activeTab === "incidents" ? (
+            summary.latestIncidentReports.length === 0 ? (
+              <EmptyState
+                title="Belum ada insiden"
+                description="Tidak ada laporan."
+                className="rounded-none border-0 shadow-none"
+              />
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full border-collapse text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-line bg-surface-muted/25 text-xs font-semibold text-muted">
+                      <th className="px-4 py-2.5">Insiden</th>
+                      <th className="px-4 py-2.5">Lokasi</th>
+                      <th className="px-4 py-2.5">Tanggal</th>
+                      <th className="px-4 py-2.5 text-right">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-line">
+                    {summary.latestIncidentReports.map((report) => (
+                      <tr
+                        key={report.report_id}
+                        className="transition-colors hover:bg-surface-muted/35"
+                      >
+                        <td className="px-4 py-3 font-semibold text-ink">
+                          {formatIncidentTitle(report.incident_type)}
                           {report.animal_code ? (
-                            <span className="text-xs tabular-nums text-muted">
-                              · {report.animal_code}
+                            <span className="ml-1.5 text-xs font-normal text-muted">
+                              {report.animal_code}
                             </span>
                           ) : null}
-                        </div>
-                        <p className="mt-1 text-sm text-ink-soft">
-                          {report.description}
-                        </p>
-                        <p className="mt-1.5 flex items-center gap-1.5 text-xs text-muted">
-                          <MapPin
-                            aria-hidden="true"
-                            className="size-3.5 shrink-0 text-primary"
-                          />
-                          <span>{report.location}</span>
-                        </p>
-                      </div>
-                      <div className="flex shrink-0 flex-wrap items-center gap-3 sm:flex-col sm:items-end sm:gap-1">
-                        <span className="text-xs tabular-nums text-muted">
+                        </td>
+                        <td className="px-4 py-3 text-xs text-muted">
+                          {report.location}
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3 text-xs tabular-nums text-ink">
                           {formatDate(report.timestamp)}
-                        </span>
-                        <StatusBadge
-                          label={syncLabel(report.sync_status)}
-                          variant={syncVariant(report.sync_status)}
-                        />
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )
-            ) : null}
-          </section>
-        </div>
-
-        {/* Right Column: Sticky Quick Menu Command Dock */}
-        <aside className="ui-panel overflow-hidden xl:sticky xl:top-20">
-          <div className="border-b border-line bg-surface-muted/45 px-5 py-3.5">
-            <h3 className="text-sm font-semibold tracking-[-0.01em] text-ink">
-              Akses Cepat
-            </h3>
-          </div>
-
-          <div className="divide-y divide-line">
-            {QUICK_MENU_GROUPS.map((group) => (
-              <div key={group.label} className="py-2">
-                <p className="px-5 pb-1.5 pt-2 text-[11px] font-semibold tracking-wide text-muted">
-                  {group.label}
-                </p>
-                <ul>
-                  {group.items.map((item) => {
-                    const Icon = item.icon;
-                    return (
-                      <li key={item.href}>
-                        <Link
-                          href={item.href}
-                          className="group flex items-center gap-3 px-5 py-2.5 transition-colors hover:bg-surface-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
-                        >
-                          <span className="flex size-8 shrink-0 items-center justify-center rounded-md border border-line bg-surface text-ink transition-colors group-hover:border-line-strong group-hover:text-primary">
-                            <Icon aria-hidden="true" className="size-4" />
-                          </span>
-                          <span className="min-w-0 flex-1">
-                            <span className="block truncate text-[13.5px] font-semibold text-ink">
-                              {item.title}
-                            </span>
-                            <span className="block truncate text-xs text-muted">
-                              {item.description}
-                            </span>
-                          </span>
-                          <ChevronRight
-                            aria-hidden="true"
-                            className="size-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-ink"
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3 text-right">
+                          <StatusBadge
+                            label={syncLabel(report.sync_status)}
+                            variant={syncVariant(report.sync_status)}
                           />
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-            ))}
+            )
+          ) : null}
+        </section>
+
+        {/* Concise Quick Menu */}
+        <aside className="ui-panel overflow-hidden xl:sticky xl:top-20">
+          <div className="border-b border-line bg-surface-muted/45 px-4 py-3">
+            <h3 className="text-xs font-semibold text-ink">Quick Menu</h3>
           </div>
+          <ul className="divide-y divide-line">
+            {QUICK_MENU.map((item) => {
+              const Icon = item.icon;
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    className="group flex items-center gap-3 px-4 py-3 text-sm font-medium text-ink transition-colors hover:bg-surface-muted/50"
+                  >
+                    <Icon
+                      aria-hidden="true"
+                      className="size-4 shrink-0 text-ink transition-colors group-hover:text-primary"
+                    />
+                    <span className="min-w-0 flex-1 truncate">{item.title}</span>
+                    <ChevronRight
+                      aria-hidden="true"
+                      className="size-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-ink"
+                    />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
         </aside>
       </div>
-
-      {isEmpty ? (
-        <p className="text-center text-xs text-muted">
-          Belum ada data pemantauan. Data akan muncul setelah perangkat dan satwa
-          terdaftar.
-        </p>
-      ) : null}
     </div>
   );
 }
