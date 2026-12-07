@@ -15,21 +15,21 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary:
-    "bg-primary text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] hover:bg-primary-dark disabled:hover:bg-primary",
+    "bg-[var(--cta-bg,var(--primary))] text-[var(--cta-ink,#ffffff)] hover:opacity-90 disabled:hover:opacity-50",
   secondary:
-    "border border-forest-primary/40 bg-surface text-ink hover:border-forest-primary hover:bg-surface-muted disabled:hover:bg-surface",
+    "border border-border bg-surface-muted text-ink hover:border-line-strong hover:bg-surface-muted/80 disabled:hover:bg-surface-muted",
   outline:
-    "border border-border bg-surface text-ink-soft hover:border-line-strong hover:bg-surface-muted hover:text-ink disabled:hover:border-border",
-  ghost: "text-ink-soft hover:bg-surface-muted hover:text-ink",
+    "border border-border bg-surface text-ink hover:border-line-strong hover:bg-surface-muted disabled:hover:border-border",
+  ghost: "text-ink hover:bg-surface-muted",
   danger:
     "border border-danger/50 bg-surface text-danger hover:bg-danger-soft disabled:hover:bg-surface",
 };
 
 const SIZES: Record<ButtonSize, string> = {
-  sm: "h-8 gap-1.5 rounded-md px-2.5 text-xs",
-  md: "h-9 gap-2 rounded-md px-3.5 text-[13.5px]",
-  lg: "h-11 gap-2 rounded-lg px-5 text-sm",
-  icon: "size-9 rounded-md",
+  sm: "h-8 gap-1.5 rounded-lg px-3 text-xs",
+  md: "h-9 gap-2 rounded-lg px-3.5 text-[13.5px]",
+  lg: "h-10 gap-2 rounded-lg px-4 text-sm",
+  icon: "size-9 rounded-lg",
 };
 
 export function Button({

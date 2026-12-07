@@ -39,8 +39,9 @@ export function StatCard({
   return (
     <div
       className={cn(
-        "flex min-w-0 flex-col justify-between gap-2.5 rounded-md border border-border border-l-2 bg-surface px-4 py-4 transition-colors hover:border-line-strong",
-        ACCENT_BORDER[tone],
+        "flex min-w-0 flex-col justify-between gap-2.5 rounded-xl border border-border bg-surface p-5 transition-colors hover:border-line-strong",
+        tone !== "neutral" && "border-l-2",
+        tone !== "neutral" && ACCENT_BORDER[tone],
         color,
         className,
       )}

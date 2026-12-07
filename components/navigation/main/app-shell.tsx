@@ -41,7 +41,10 @@ export function AppShell({ user, children }: AppShellProps) {
     const allowedPath = getDefaultRouteForRole(user.role);
 
     return (
-      <main className="flex min-h-dvh items-center justify-center overflow-x-clip bg-background px-4 py-8">
+      <main
+        data-app-surface="everychess"
+        className="flex min-h-dvh items-center justify-center overflow-x-clip bg-background px-4 py-8 text-ink"
+      >
         <Panel className="w-full max-w-lg text-center">
           <SectionHeader
             title={t("accessDeniedTitle")}
@@ -49,7 +52,7 @@ export function AppShell({ user, children }: AppShellProps) {
           />
           <Link
             href={allowedPath}
-            className="inline-flex h-10 items-center justify-center rounded-xl bg-primary px-4 text-sm font-semibold text-white transition hover:bg-primary-dark"
+            className="inline-flex h-10 items-center justify-center rounded-lg bg-[var(--cta-bg,var(--primary))] px-4 text-sm font-medium text-[var(--cta-ink,#ffffff)] transition-opacity hover:opacity-90"
           >
             {t("backToHome")}
           </Link>
@@ -60,7 +63,10 @@ export function AppShell({ user, children }: AppShellProps) {
 
   return (
     <UserRoleProvider role={user.role}>
-      <div className="flex min-h-dvh overflow-x-clip bg-background">
+      <div
+        data-app-surface="everychess"
+        className="flex min-h-dvh overflow-x-clip bg-background text-ink"
+      >
         <a
           href="#main-content"
           className="sr-only rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100]"
@@ -94,7 +100,7 @@ export function AppShell({ user, children }: AppShellProps) {
               {moduleSubItems.length > 0 ? (
                 <nav
                   aria-label={locale === "en" ? "Module pages" : "Sub-halaman modul"}
-                  className="mb-6 flex items-center gap-5 overflow-x-auto border-b border-line print:hidden"
+                  className="mb-6 flex items-center gap-2 overflow-x-auto pb-1 print:hidden"
                 >
                   {moduleSubItems.map((sub) => {
                     const isActive = sub.href === activeSubHref;
@@ -104,10 +110,10 @@ export function AppShell({ user, children }: AppShellProps) {
                         href={sub.href}
                         aria-current={isActive ? "page" : undefined}
                         className={cn(
-                          "-mb-px shrink-0 border-b-2 pb-2.5 pt-1 text-[13px] font-medium transition-colors",
+                          "shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors",
                           isActive
-                            ? "border-primary text-ink"
-                            : "border-transparent text-muted hover:border-line-strong/40 hover:text-ink",
+                            ? "border-primary bg-primary/15 text-ink"
+                            : "border-border bg-surface text-ink hover:border-line-strong hover:bg-surface-muted",
                         )}
                       >
                         {getNavLabel(locale, sub.href, sub.label)}

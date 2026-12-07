@@ -85,21 +85,21 @@ export function Sidebar({
     >
       <div
         className={cn(
-          "flex h-16 shrink-0 items-center overflow-hidden border-b border-line",
+          "flex h-14 shrink-0 items-center overflow-hidden border-b border-line",
           isMobile || showLabels ? "gap-3 px-4" : "flex-col justify-center gap-1 px-2 py-2",
         )}
       >
         <div
           className={cn(
-            "relative shrink-0 overflow-hidden rounded-full bg-surface p-0.5 ring-1 ring-line",
-            showLabels ? "size-9" : "size-8",
+            "relative shrink-0 overflow-hidden rounded-full bg-surface p-0.5 ring-1 ring-border",
+            showLabels ? "size-8" : "size-7",
           )}
         >
           <Image
             src="/images/logo-tngl.png"
             alt="Logo Taman Nasional Gunung Leuser"
             fill
-            sizes={showLabels ? "36px" : "32px"}
+            sizes={showLabels ? "32px" : "28px"}
             className="object-contain"
             priority
           />
@@ -107,11 +107,11 @@ export function Sidebar({
 
         {showLabels ? (
           <div className="min-w-0 flex-1">
-            <p className="text-[10px] font-extrabold uppercase leading-tight tracking-[0.06em] text-ink">
-              {t("nationalPark")}
-            </p>
-            <p className="text-[11px] font-extrabold uppercase leading-tight tracking-[0.04em] text-primary">
+            <p className="truncate text-xs font-semibold leading-tight text-ink">
               {t("gunungLeuser")}
+            </p>
+            <p className="truncate text-[11px] font-normal leading-tight text-ink-soft">
+              {t("nationalPark")}
             </p>
           </div>
         ) : null}
@@ -187,19 +187,19 @@ export function Sidebar({
                       aria-label={showLabels ? undefined : itemLabel}
                       title={showLabels ? undefined : itemLabel}
                       className={cn(
-                        "group/item relative flex items-center rounded-lg text-[13.5px] font-semibold transition-colors duration-150",
+                        "group/item relative flex items-center rounded-lg text-[13.5px] font-medium transition-colors duration-150",
                         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                        showLabels ? "gap-3 px-3.5 py-2.5" : "justify-center px-2 py-2.5",
+                        showLabels ? "gap-3 px-3 py-2" : "justify-center px-2 py-2",
                         active
-                          ? "bg-primary text-white shadow-sm"
-                          : "text-ink-soft hover:bg-surface-muted hover:text-ink",
+                          ? "border border-line-strong bg-surface-muted text-ink before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:rounded-r before:bg-primary"
+                          : "border border-transparent text-ink hover:bg-surface-muted/70",
                       )}
                     >
                       <NavIconGlyph
                         icon={item.icon}
                         className={cn(
-                          "size-[18px] shrink-0 transition-opacity",
-                          active ? "text-white" : "text-ink-soft group-hover/item:text-primary",
+                          "size-[18px] shrink-0 transition-colors",
+                          active ? "text-primary" : "text-ink",
                         )}
                       />
                       {showLabels ? (

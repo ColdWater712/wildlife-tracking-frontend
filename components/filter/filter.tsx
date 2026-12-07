@@ -41,7 +41,7 @@ export function DataFilters({
   };
 
   return (
-    <div className="mb-5 flex w-full min-w-0 flex-wrap items-end gap-3 rounded-md border border-border bg-surface px-4 py-3">
+    <div className="mb-5 flex w-full min-w-0 flex-wrap items-end gap-3 rounded-xl border border-border bg-surface px-4 py-3.5">
       <div className="hidden items-center gap-2 self-center border-r border-line pr-3 text-xs font-bold text-ink sm:flex">
         <Filter aria-hidden="true" className="size-4 text-ink-soft" />
         <span>Filter</span>

@@ -153,7 +153,7 @@ export function Header({ user, onLogout, onMenuOpen }: HeaderProps) {
           >
             <span
               aria-hidden="true"
-              className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-white"
+              className="flex size-7 shrink-0 items-center justify-center rounded-full border border-line-strong bg-surface-muted text-xs font-medium text-ink"
             >
               {initials}
             </span>
