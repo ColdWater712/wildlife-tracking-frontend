@@ -239,12 +239,27 @@ export const logoutAction = async (): Promise<LogoutActionResult> => {
   return result;
 };
 
+const ALLOWED_HTTP_METHODS = new Set(["GET", "POST", "PUT", "PATCH", "DELETE"]);
+const MIN_TIMEOUT_MS = 1_000;
+const MAX_TIMEOUT_MS = 60_000;
+
 export const forwardBackendAction = async (
   payload: BackendActionPayload,
 ): Promise<BackendActionResult> => {
   const token = await getAuthToken();
 
   if (!token) return unauthorizedResult();
+
+  const method = String(payload.method ?? "").toUpperCase();
+  if (!ALLOWED_HTTP_METHODS.has(method)) {
+    return {
+      ok: false,
+      status: 405,
+      kind: resolveErrorKind(405),
+      message: "Metode HTTP tidak diizinkan.",
+      errors: null,
+    };
+  }
 
   const safePath = normalizePath(payload.path);
   if (!isSafeApiPath(safePath)) {
@@ -257,16 +272,25 @@ export const forwardBackendAction = async (
     };
   }
 
-  const contentType = payload.headers?.["Content-Type"];
+  const rawContentType = payload.headers?.["Content-Type"];
+  const safeContentType =
+    typeof rawContentType === "string" && /^[\w.+/-]+(?:;\s*charset=[\w-]+)?$/i.test(rawContentType.trim())
+      ? rawContentType.trim()
+      : undefined;
   const requestHeaders: Record<string, string> = {
     ...(await clientIpHeaders()),
-    ...(typeof contentType === "string" ? { "Content-Type": contentType } : {}),
+    ...(safeContentType ? { "Content-Type": safeContentType } : {}),
   };
+
+  const clampedTimeoutMs =
+    typeof payload.timeoutMs === "number" && Number.isFinite(payload.timeoutMs)
+      ? Math.min(MAX_TIMEOUT_MS, Math.max(MIN_TIMEOUT_MS, Math.round(payload.timeoutMs)))
+      : undefined;
 
   try {
     const serverApi = createServerApiClient(getLaravelApiBaseUrl());
     const response = await serverApi.requestRaw(
-      payload.method,
+      method as BackendActionPayload["method"],
       safePath,
       {
         params: payload.params,
@@ -275,7 +299,7 @@ export const forwardBackendAction = async (
         formData: payload.formData,
         headers: requestHeaders,
         token,
-        timeoutMs: payload.timeoutMs,
+        timeoutMs: clampedTimeoutMs,
       },
     );
 

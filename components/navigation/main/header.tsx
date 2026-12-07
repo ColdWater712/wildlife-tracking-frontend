@@ -34,10 +34,10 @@ export function Header({ user, onLogout, onMenuOpen }: HeaderProps) {
   const rawTitle = findNavTitle(user.role, pathname);
   const title = activeHref ? getNavLabel(locale, activeHref, rawTitle) : rawTitle;
   const homeHref = getDefaultRouteForRole(user.role);
-  const home =
-    homeHref === "/dashboard"
-      ? undefined
-      : { label: getNavLabel(locale, homeHref, findNavTitle(user.role, homeHref)), href: homeHref };
+  const home = {
+    label: getNavLabel(locale, homeHref, findNavTitle(user.role, homeHref)),
+    href: homeHref,
+  };
   const breadcrumbItems = buildPathBreadcrumbs(pathname, home).map(
     (item, index, items) =>
       index === items.length - 1 ? { ...item, label: title } : item,

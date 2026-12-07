@@ -576,8 +576,10 @@ export type VoiceAction =
   | { type: "fill_input"; field: string; value: string }
   | { type: "unknown"; transcript: string };
 
-const POLITE_SUFFIX_RE = /\s*\b(dong|ya|deh|sekarang|dulu|kak|nih|aja|saja|please|now|min|bro|bos)\b\s*$/gi;
-const POLITE_PREFIX_RE = /^(?:(?:eh|halo|hai|min|tolong|coba|bisa\s+tolong|mau|pengen|aku\s+mau|saya\s+ingin|saya\s+mau|mohon)\s+)+/i;
+const POLITE_SUFFIX_RE =
+  /\s*\b(dong|ya|deh|sekarang|dulu|kak|nih|aja|saja|please|now|min|bro|bos|bang|gan|thanks|thank\s+you|for\s+me)\b\s*$/gi;
+const POLITE_PREFIX_RE =
+  /^(?:(?:eh|hey|hi|hello|halo|hai|min|tolong|coba|bisa\s+tolong|bisa\s+gak|mau|pengen|aku\s+mau|saya\s+ingin|saya\s+mau|mohon|please|can\s+you|could\s+you|would\s+you|will\s+you|i\s+want\s+to|i\s+would\s+like\s+to|i'd\s+like\s+to|let's|lets|just|go\s+ahead\s+and)\s+)+/i;
 
 function stripPoliteTail(value: string): string {
   let out = value.trim().replace(/[.,!?;:]+$/g, "").trim();
@@ -620,9 +622,9 @@ export function interpretConfirmation(raw: string): "yes" | "no" | "unknown" {
 function detectEmergencyDistress(
   text: string,
 ): "cedera" | "kebakaran" | "satwa_agresif" | "tersesat" | "pemburu" | "lainnya" | null {
-  // Do not hijack explicit page-navigation requests such as "buka/pindah ke halaman kontak darurat"
+  // Do not hijack explicit page-navigation requests such as "buka/pindah ke halaman kontak darurat" or "navigate to emergency contacts"
   if (
-    /(?:buka|bukain|lihat|liat|tampilkan|arahkan\s+ke|pergi\s+ke|pindah\s+ke|ganti\s+(?:halaman\s+)?ke|ke\s+halaman|halaman|menu|cek|open|show|go\s+to)\s+(?:halaman\s+|menu\s+)?(?:kontak\s+darurat|emergency\s+contacts|ancaman|ai\s+threats)/.test(
+    /(?:buka|bukain|lihat|liat|tampilkan|arahkan\s+ke|pergi\s+ke|pindah\s+ke|ganti\s+(?:halaman\s+)?ke|ke\s+halaman|halaman|menu|cek|open|show(?:\s+me)?|go\s+to|navigate\s+to)\s+(?:halaman\s+|menu\s+|the\s+)?(?:kontak\s+darurat|emergency\s+contacts|ancaman|ai\s+threats)/.test(
       text,
     )
   ) {
@@ -692,17 +694,31 @@ export function interpretVoiceCommand(
     }
   }
 
-  // 3. Natural date picker setting ("pilih tanggal 26 november 2026", "atur dari tanggal 20 november 2026", "sampai tanggal besok")
+  // 2b. Reset / clear filters shortcut ("reset filter", "hapus filter", "clear filters", "bersihkan filter")
+  if (/^(?:reset|hapus|bersihkan|kosongkan|clear)(?:\s+(?:semua|all))?\s+filters?$/.test(stripped)) {
+    return { type: "click_element", query: "reset filter" };
+  }
+
+  // 3. Natural date picker setting ("pilih tanggal 26 november 2026", "set start date to Jan 5 2026", "sampai tanggal besok")
   const hasDateCue =
-    /\b(tanggal|tgl|besok|lusa|kemarin|hari ini|tomorrow|today|yesterday|sejak)\b/.test(text) ||
+    /\b(tanggal|tgl|date|besok|lusa|kemarin|hari ini|tomorrow|today|yesterday|sejak|minggu lalu|bulan lalu|last week|last month|hari lalu|days ago|awal bulan|akhir bulan|start of month|end of month)\b/.test(
+      text,
+    ) ||
     /\b20\d{2}-\d{1,2}-\d{1,2}\b/.test(text) ||
-    /\b\d{1,2}\/\d{1,2}\/20\d{2}\b/.test(text);
-  if (hasDateCue && !/\bcuaca\b/.test(text)) {
+    /\b\d{1,2}[/-]\d{1,2}[/-]20\d{2}\b/.test(text);
+  if (hasDateCue && !/\b(cuaca|weather)\b/.test(text)) {
     const isoDate = parseNaturalDateToIso(text);
     if (isoDate) {
-      const beforeMatch = text.match(/\b(dari|mulai|awal|sejak|sampai|akhir|hingga|selesai|from|to|start|end)\s+(?:tanggal|tgl)\b/);
-      const afterMatch = text.match(/\b(?:tanggal|tgl|masuk)\s+(dari|mulai|awal|sejak|sampai|akhir|hingga|selesai|kunjungan|berangkat|lahir|kejadian|from|to|start|end)\b/);
-      const field = beforeMatch?.[1] ?? afterMatch?.[1];
+      const beforeMatch = text.match(
+        /\b(dari|mulai|awal|sejak|sampai|akhir|hingga|selesai|from|to|until|start|end)\s+(?:tanggal|tgl|date)\b/,
+      );
+      const afterMatch = text.match(
+        /\b(?:tanggal|tgl|date|masuk)\s+(dari|mulai|awal|sejak|sampai|akhir|hingga|selesai|kunjungan|berangkat|lahir|kejadian|from|to|until|start|end)\b/,
+      );
+      const standaloneFieldMatch = text.match(
+        /\b(dari|mulai|sampai|hingga|from|until|start|end)\s+(?:hari ini|besok|lusa|kemarin|today|tomorrow|yesterday|minggu lalu|last week|\d{1,4})/,
+      );
+      const field = beforeMatch?.[1] ?? afterMatch?.[1] ?? standaloneFieldMatch?.[1];
       return { type: "set_date", date: isoDate, field };
     }
   }
@@ -771,6 +787,17 @@ export function interpretVoiceCommand(
     const field = qFilterHasWhat[1]
       .replace(/nya\b/g, "")
       .replace(/\b(halaman\s+ini|sini|di\s+sini)\b/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    return { type: "list_options", field };
+  }
+
+  const qEnList = cleanQ.match(
+    /^(?:what(?:'s|\s+is|\s+are)?|show(?:\s+me)?|list|tell\s+me)\s+(?:the\s+|all\s+)?(?:available\s+)?(?:options?|choices?|values?|filters?|items?)(?:\s+(?:are\s+)?(?:available\s+)?)?(?:(?:in|for|of|under|on)\s+(?:the\s+)?(?:dropdown\s+|filter\s+|field\s+)?(.+?)(?:\s+(?:dropdown|filter|select|field|here|on\s+this\s+page))?|(?:here|on\s+this\s+page))?$/,
+  );
+  if (qEnList) {
+    const field = (qEnList[1] ?? "")
+      .replace(/\b(here|on\s+this\s+page|this\s+page|dropdown|filter|select|field)\b/g, " ")
       .replace(/\s+/g, " ")
       .trim();
     return { type: "list_options", field };
@@ -866,9 +893,9 @@ export function interpretVoiceCommand(
     return { type: "reset_a11y" };
   }
 
-  // 13. Fill input & Search (flexible ID/EN/mixed: "isi ... dengan/jadi/ke ...", "cari ...")
+  // 13. Fill input & Search (flexible ID/EN/mixed: "isi ... dengan ...", "ketik <val> di <field>", "cari/search ...")
   const fillMatch = stripped.match(
-    /^(?:isi|ketik|masukkan|masukin|tulis|fill|type|enter)\s+(?:kolom|field|input)?\s*(.+?)\s+(?:dengan|jadi|menjadi|with|ke|as)\s+(.+)$/,
+    /^(?:isi|ketik|masukkan|masukin|tulis|fill|type|enter|write|input)\s+(?:kolom|field|input|the)?\s*(.+?)\s+(?:dengan|jadi|menjadi|with|ke|as|to)\s+(.+)$/,
   );
   if (fillMatch) {
     return {
@@ -877,7 +904,17 @@ export function interpretVoiceCommand(
       value: stripPoliteTail(fillMatch[2]),
     };
   }
-  const searchMatch = stripped.match(/^(?:cari|carikan|search)\s+(.+)$/);
+  const typeInMatch = stripped.match(
+    /^(?:ketik|tulis|masukkan|masukin|type|enter|write|put)\s+(.+?)\s+(?:di|pada|ke|in|into)\s+(?:kolom\s+|field\s+|input\s+|the\s+)?(.+)$/,
+  );
+  if (typeInMatch) {
+    return {
+      type: "fill_input",
+      field: stripPoliteTail(typeInMatch[2]),
+      value: stripPoliteTail(typeInMatch[1]),
+    };
+  }
+  const searchMatch = stripped.match(/^(?:cari|carikan|search(?:\s+for)?|find)\s+(.+)$/);
   if (searchMatch) {
     const val = stripPoliteTail(searchMatch[1]);
     if (val) {
@@ -885,16 +922,18 @@ export function interpretVoiceCommand(
     }
   }
 
-  // 14. Select dropdown / filter option (works for ANY dropdown label on the page!)
+  // 14. Select dropdown / filter option (works for ANY dropdown label on the page, ID & EN!)
   // Guard: NEVER hijack explicit page/menu navigation ("ganti halaman ke lapangan", "pindah ke halaman ...", "pilih menu lapangan")
   const isNavPhrase =
     /\b(halaman|menu|page)\b/.test(stripped) ||
-    /^(?:pindah|pindahkan|alihkan|pergi|buka|bukain|bukakan|arahkan|tampilkan|tunjukkan|lihat)\b/.test(stripped);
+    /^(?:pindah|pindahkan|alihkan|pergi|buka|bukain|bukakan|arahkan|tampilkan|tunjukkan|lihat|open|go\s+to|navigate|show\s+me)\b/.test(
+      stripped,
+    );
 
   if (!isNavPhrase) {
-    // Pattern A: "pilih tinggi di tingkat minimum" / "pilih kritis pada filter ancaman"
+    // Pattern A: "pilih tinggi di tingkat minimum" / "select high in threat level" / "pick orangutan for species"
     const selectInFieldMatch = stripped.match(
-      /^(?:pilih|set|atur|pakai|pake|ganti\s+ke|ubah\s+ke)\s+(?:opsi\s+|pilihan\s+)?(.+?)\s+(?:di|pada|untuk)\s+(?:dropdown\s+|pilihan\s+|kolom\s+|filter\s+)?(.+)$/,
+      /^(?:pilih|select|choose|pick|set|atur|pakai|pake|ganti\s+ke|ubah\s+ke|switch\s+to|change\s+to)\s+(?:opsi\s+|pilihan\s+|the\s+)?(.+?)\s+(?:di|pada|untuk|in|for|under|on)\s+(?:dropdown\s+|pilihan\s+|kolom\s+|filter\s+|the\s+)?(.+)$/,
     );
     if (selectInFieldMatch) {
       return {
@@ -904,9 +943,9 @@ export function interpretVoiceCommand(
       };
     }
 
-    // Pattern B: "ubah tingkat minimum ke tinggi" / "ganti tingkat minimum jadi kritis" / "set status menjadi aktif"
+    // Pattern B: "ubah tingkat minimum ke tinggi" / "set threat level to high" / "change status to confirmed"
     const setFieldToOptionMatch = stripped.match(
-      /^(?:ubah|ganti|set|atur|pilih)\s+(?:dropdown\s+|pilihan\s+|kolom\s+|filter\s+)?(.+?)\s+(?:ke|jadi|menjadi|dengan)\s+(.+)$/,
+      /^(?:ubah|ganti|set|atur|pilih|change|switch|select|choose|pick|filter)\s+(?:dropdown\s+|pilihan\s+|kolom\s+|filter\s+|the\s+)?(.+?)\s+(?:ke|jadi|menjadi|dengan|to|as|into)\s+(.+)$/,
     );
     if (setFieldToOptionMatch) {
       const field = stripPoliteTail(setFieldToOptionMatch[1]);
@@ -916,9 +955,9 @@ export function interpretVoiceCommand(
       }
     }
 
-    // Pattern C: "pilih spesies orangutan" / "pilih zona konservasi utara" / "filter ancaman kritis" / "pilih 30 hari"
+    // Pattern C: "pilih spesies orangutan" / "select species sumatran tiger" / "filter by threat high" / "choose audio"
     const selectMatch = stripped.match(
-      /^(?:pilih|filter|ganti\s+filter|ubah\s+filter|ubah|set|pakai|pake)\s+(?:opsi\s+|pilihan\s+)?(?:(zona|spesies|status|ancaman|tingkat|level|kategori|filter|rute|peran|role|tipe|jenis|kondisi|perangkat|pemandu|satwa|media|sumber|periode|kertas|verifikasi|kesehatan|kesulitan|prioritas|aksi|metode)\s+)?(?:(?:ke|jadi|menjadi)\s+)?(.+)$/,
+      /^(?:pilih|select|choose|pick|filter(?:\s+by)?|ganti\s+filter|ubah\s+filter|ubah|set|pakai|pake)\s+(?:opsi\s+|pilihan\s+|the\s+)?(?:(zona|zone|spesies|species|status|ancaman|threat|tingkat|level|kategori|category|filter|rute|route|peran|role|tipe|type|jenis|kondisi|condition|perangkat|device|pemandu|guide|satwa|animal|media|sumber|source|periode|period|kertas|paper|verifikasi|verification|kesehatan|health|kesulitan|difficulty|prioritas|priority|aksi|action|metode|method)\s+)?(?:(?:ke|jadi|menjadi|to|as)\s+)?(.+)$/,
     );
     if (selectMatch) {
       const field = selectMatch[1]?.trim() ?? "";
@@ -1151,6 +1190,20 @@ function setReactControlValue(
   }
 }
 
+const INPUT_FIELD_SYNONYMS: Record<string, string[]> = {
+  cari: ["cari", "search", "pencarian", "temukan", "filter", "kata kunci", "keyword"],
+  search: ["search", "cari", "pencarian", "temukan", "filter", "keyword"],
+  nama: ["nama", "name", "full name", "nama lengkap"],
+  name: ["name", "nama", "full name", "nama lengkap"],
+  lokasi: ["lokasi", "location", "tempat", "alamat", "address"],
+  location: ["location", "lokasi", "tempat", "address"],
+  catatan: ["catatan", "note", "notes", "keterangan", "deskripsi", "description", "situasi"],
+  notes: ["notes", "note", "catatan", "keterangan", "description", "deskripsi"],
+  deskripsi: ["deskripsi", "description", "catatan", "notes", "detail", "situasi"],
+  description: ["description", "deskripsi", "catatan", "notes", "detail"],
+  email: ["email", "surel", "e-mail"],
+};
+
 export function fillMatchingInput(fieldQuery: string, value: string): string | null {
   if (typeof document === "undefined") return null;
   const target = fieldQuery.trim().toLowerCase();
@@ -1158,12 +1211,17 @@ export function fillMatchingInput(fieldQuery: string, value: string): string | n
 
   const inputs = Array.from(
     document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea"),
+  ).filter(
+    (el) =>
+      !el.closest("#a11y-voice-dialog") &&
+      !el.disabled &&
+      !el.readOnly &&
+      !(el instanceof HTMLInputElement && (el.type === "hidden" || el.type === "date" || el.type === "datetime-local" || el.type === "checkbox" || el.type === "radio" || el.type === "file")),
   );
 
-  for (const input of inputs) {
-    if (input.closest("#a11y-voice-dialog")) continue;
-    if (input.disabled || input.readOnly) continue;
+  const terms = INPUT_FIELD_SYNONYMS[target] ?? [target];
 
+  for (const input of inputs) {
     const id = input.id;
     const labelText = id
       ? document.querySelector(`label[for="${CSS.escape(id)}"]`)?.textContent ?? ""
@@ -1173,11 +1231,12 @@ export function fillMatchingInput(fieldQuery: string, value: string): string | n
       input.getAttribute("aria-label") ?? "",
       input.getAttribute("placeholder") ?? "",
       input.name ?? "",
+      input.type === "search" ? "cari search" : "",
     ]
       .join(" ")
       .toLowerCase();
 
-    if (candidateText.includes(target)) {
+    if (terms.some((term) => candidateText.includes(term))) {
       setReactControlValue(input, value);
       input.focus();
       return labelText.trim() || input.getAttribute("placeholder") || input.name || target;
@@ -1263,12 +1322,38 @@ export function parseNaturalDateToIso(text: string): string | null {
     now.setDate(now.getDate() + 1);
     return toIsoDate(now);
   }
-  if (/\b(lusa)\b/.test(lower)) {
+  if (/\b(lusa|day after tomorrow)\b/.test(lower)) {
     now.setDate(now.getDate() + 2);
     return toIsoDate(now);
   }
   if (/\b(kemarin|yesterday)\b/.test(lower)) {
     now.setDate(now.getDate() - 1);
+    return toIsoDate(now);
+  }
+  if (/\b(minggu lalu|last week)\b/.test(lower)) {
+    now.setDate(now.getDate() - 7);
+    return toIsoDate(now);
+  }
+  if (/\b(bulan lalu|last month)\b/.test(lower)) {
+    now.setMonth(now.getMonth() - 1);
+    return toIsoDate(now);
+  }
+  if (/\b(awal bulan|start of month|first of the month)\b/.test(lower)) {
+    return `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-01`;
+  }
+  if (/\b(akhir bulan|end of month)\b/.test(lower)) {
+    const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+    return toIsoDate(end);
+  }
+  const daysAgoMatch = lower.match(/\b(\d{1,2})\s+(?:hari\s+(?:lalu|yang\s+lalu)|days?\s+ago)\b/);
+  if (daysAgoMatch) {
+    now.setDate(now.getDate() - Number(daysAgoMatch[1]));
+    return toIsoDate(now);
+  }
+  const daysAheadMatch = lower.match(/\b(?:(\d{1,2})\s+hari\s+lagi|in\s+(\d{1,2})\s+days?)\b/);
+  if (daysAheadMatch) {
+    const delta = Number(daysAheadMatch[1] ?? daysAheadMatch[2]);
+    now.setDate(now.getDate() + delta);
     return toIsoDate(now);
   }
 
@@ -1282,8 +1367,8 @@ export function parseNaturalDateToIso(text: string): string | null {
     }
   }
 
-  // "november 26 2026" or "november 26, 2026"
-  const mdyMatch = lower.match(/\b([a-z]+)\s+(\d{1,2}),?\s+(20\d{2})\b/);
+  // "november 26 2026" or "november 26, 2026" or "jan 5th 2026"
+  const mdyMatch = lower.match(/\b([a-z]+)\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(20\d{2})\b/);
   if (mdyMatch) {
     const month = MONTH_MAP[mdyMatch[1]];
     const day = Number(mdyMatch[2]);
@@ -1292,8 +1377,24 @@ export function parseNaturalDateToIso(text: string): string | null {
     }
   }
 
-  // DD/MM/YYYY
-  const slashMatch = lower.match(/\b(\d{1,2})\/(\d{1,2})\/(20\d{2})\b/);
+  // "26 november" or "november 26" (defaults to current year)
+  const dmNoYear = lower.match(/\b(\d{1,2})\s+([a-z]+)\b/);
+  if (dmNoYear && MONTH_MAP[dmNoYear[2]]) {
+    const day = Number(dmNoYear[1]);
+    if (day >= 1 && day <= 31) {
+      return `${now.getFullYear()}-${pad2(MONTH_MAP[dmNoYear[2]])}-${pad2(day)}`;
+    }
+  }
+  const mdNoYear = lower.match(/\b([a-z]+)\s+(\d{1,2})(?:st|nd|rd|th)?\b/);
+  if (mdNoYear && MONTH_MAP[mdNoYear[1]]) {
+    const day = Number(mdNoYear[2]);
+    if (day >= 1 && day <= 31) {
+      return `${now.getFullYear()}-${pad2(MONTH_MAP[mdNoYear[1]])}-${pad2(day)}`;
+    }
+  }
+
+  // DD/MM/YYYY or DD-MM-YYYY
+  const slashMatch = lower.match(/\b(\d{1,2})[/-](\d{1,2})[/-](20\d{2})\b/);
   if (slashMatch) {
     const day = Number(slashMatch[1]);
     const month = Number(slashMatch[2]);
@@ -1494,6 +1595,61 @@ export function setMatchingDateInput(isoDate: string, fieldQuery = ""): string |
   return getFieldLabel(chosen) || "tanggal";
 }
 
+const BILINGUAL_OPTION_SYNONYMS: Record<string, string[]> = {
+  tinggi: ["tinggi", "high"],
+  high: ["high", "tinggi"],
+  kritis: ["kritis", "critical"],
+  critical: ["critical", "kritis"],
+  sedang: ["sedang", "menengah", "medium"],
+  medium: ["medium", "sedang", "menengah"],
+  rendah: ["rendah", "low"],
+  low: ["low", "rendah"],
+  selesai: ["selesai", "completed", "done"],
+  completed: ["completed", "selesai"],
+  gagal: ["gagal", "failed"],
+  failed: ["failed", "gagal"],
+  menunggu: ["menunggu", "menunggu verifikasi", "pending"],
+  pending: ["pending", "menunggu", "menunggu verifikasi"],
+  terkonfirmasi: ["terkonfirmasi", "terverifikasi", "confirmed", "verified"],
+  confirmed: ["confirmed", "terkonfirmasi", "terverifikasi"],
+  ditolak: ["ditolak", "rejected"],
+  rejected: ["rejected", "ditolak"],
+  semua: ["semua", "all"],
+  all: ["all", "semua"],
+  aktif: ["aktif", "active"],
+  active: ["active", "aktif"],
+  nonaktif: ["nonaktif", "tidak aktif", "inactive"],
+  inactive: ["inactive", "nonaktif", "tidak aktif"],
+  foto: ["foto", "gambar", "image", "photo"],
+  photo: ["photo", "image", "foto", "gambar"],
+  image: ["image", "photo", "foto", "gambar"],
+  rusak: ["rusak", "damaged"],
+  damaged: ["damaged", "rusak"],
+  hilang: ["hilang", "lost"],
+  lost: ["lost", "hilang"],
+};
+
+const BILINGUAL_FIELD_SYNONYMS: Record<string, string[]> = {
+  spesies: ["spesies", "species"],
+  species: ["species", "spesies"],
+  ancaman: ["ancaman", "threat", "tingkat ancaman", "threat level"],
+  threat: ["threat", "ancaman", "threat level", "tingkat ancaman"],
+  "threat level": ["threat level", "tingkat ancaman", "ancaman"],
+  status: ["status", "status proses", "processing status", "status verifikasi", "verification status"],
+  verifikasi: ["verifikasi", "verification", "status verifikasi", "verification status"],
+  verification: ["verification", "verifikasi", "verification status", "status verifikasi"],
+  zona: ["zona", "zone", "geo zone"],
+  zone: ["zone", "zona"],
+  jenis: ["jenis", "type", "jenis analisis", "analysis type"],
+  type: ["type", "jenis", "analysis type", "jenis analisis"],
+  kepercayaan: ["kepercayaan", "confidence", "kepercayaan minimum", "min confidence"],
+  confidence: ["confidence", "kepercayaan", "min confidence", "kepercayaan minimum"],
+  perangkat: ["perangkat", "device"],
+  device: ["device", "perangkat"],
+  kondisi: ["kondisi", "condition"],
+  condition: ["condition", "kondisi"],
+};
+
 export function selectMatchingOption(optionQuery: string, fieldQuery = ""): string | null {
   if (typeof document === "undefined") return null;
   const normalizeStr = (s: string) =>
@@ -1511,12 +1667,19 @@ export function selectMatchingOption(optionQuery: string, fieldQuery = ""): stri
     (el) => !el.closest("#a11y-voice-dialog") && !el.disabled,
   );
 
-  const orderedSelects = fieldTarget
-    ? selects
-        .map((s) => ({ s, score: scoreDropdownMatch(s, fieldTarget) }))
-        .sort((a, b) => b.score - a.score)
-        .map((item) => item.s)
-    : selects;
+  // Strict field isolation: when user names a specific filter/dropdown, ONLY mutate dropdowns matching that field!
+  let orderedSelects: HTMLSelectElement[] = selects;
+  if (fieldTarget) {
+    const fieldAliases = BILINGUAL_FIELD_SYNONYMS[fieldTarget] ?? [fieldTarget];
+    const scored = selects
+      .map((s) => ({
+        s,
+        score: Math.max(...fieldAliases.map((alias) => scoreDropdownMatch(s, alias))),
+      }))
+      .sort((a, b) => b.score - a.score);
+    const matchingOnly = scored.filter((item) => item.score > 0).map((item) => item.s);
+    orderedSelects = matchingOnly.length > 0 ? matchingOnly : scored.map((item) => item.s);
+  }
 
   const visited = new Set<HTMLSelectElement>();
   let bestCandidate: { select: HTMLSelectElement; option: HTMLOptionElement; score: number } | null = null;
@@ -1525,13 +1688,18 @@ export function selectMatchingOption(optionQuery: string, fieldQuery = ""): stri
     if (visited.has(select)) continue;
     visited.add(select);
 
-    // If user said "pilih tingkat minimum tinggi" without explicit field separator, also try stripping the select's label prefix
     const selectLabelNorm = normalizeStr(getFieldLabel(select));
     const strippedOptTarget =
       !fieldTarget && selectLabelNorm.length >= 3 && optTarget.startsWith(`${selectLabelNorm} `)
         ? optTarget.slice(selectLabelNorm.length).trim()
         : optTarget;
-    const effectiveTargets = strippedOptTarget !== optTarget ? [optTarget, strippedOptTarget] : [optTarget];
+
+    const baseTargets = strippedOptTarget !== optTarget ? [optTarget, strippedOptTarget] : [optTarget];
+    const effectiveTargets = Array.from(
+      new Set(
+        baseTargets.flatMap((t) => BILINGUAL_OPTION_SYNONYMS[t] ?? [t]),
+      ),
+    );
 
     for (const opt of Array.from(select.options)) {
       const label = normalizeStr(opt.textContent ?? "");
@@ -1566,7 +1734,6 @@ export function selectMatchingOption(optionQuery: string, fieldQuery = ""): stri
       }
     }
 
-    // If we found an exact/strong match in the highest-ranked dropdown, apply immediately
     if (bestCandidate && bestCandidate.score >= 80 && bestCandidate.select === select) {
       break;
     }
@@ -1580,6 +1747,38 @@ export function selectMatchingOption(optionQuery: string, fieldQuery = ""): stri
   }
 
   return null;
+}
+
+/**
+ * Multi-command interpreter: splits compound natural commands (e.g.
+ * "pilih spesies orangutan dan tingkat ancaman tinggi",
+ * "set start date to 1 dec 2026 and end date to 7 dec 2026")
+ * into sequential VoiceActions so multiple filters/actions can be applied accurately together.
+ */
+export function interpretVoiceCommands(
+  raw: string,
+  locale: AppLocale,
+  userRole: TYPE_USER_ROLE | null = null,
+): VoiceAction[] {
+  const trimmed = raw.trim();
+  if (!trimmed) return [{ type: "unknown", transcript: raw }];
+
+  // Never split single-phrase navigation targets like "tarif dan libur" or "role dan izin"
+  if (!/\b(tarif\s+dan\s+libur|role\s+dan\s+izin|prices\s+and\s+holidays|roles\s+and\s+permissions)\b/i.test(trimmed)) {
+    const parts = trimmed
+      .split(/\s*(?:,\s*(?:lalu|kemudian|dan|and|then)\s+|\s+(?:lalu|kemudian|terus|then)\s+|;\s*|\s+(?:dan|and)\s+(?=(?:pilih|set|atur|ubah|ganti|buka|cari|klik|tekan|isi|ketik|dari|sampai|mulai|hingga|select|choose|pick|change|switch|open|search|click|fill|type|from|start|end|until|to)\b))/i)
+      .map((p) => p.trim())
+      .filter((p) => p.length >= 3);
+
+    if (parts.length > 1) {
+      const actions = parts.map((p) => interpretVoiceCommand(p, locale, userRole));
+      if (actions.every((a) => a.type !== "unknown")) {
+        return actions;
+      }
+    }
+  }
+
+  return [interpretVoiceCommand(trimmed, locale, userRole)];
 }
 
 export function extractInteractiveElements(): Array<{

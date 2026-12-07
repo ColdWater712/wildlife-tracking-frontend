@@ -27,6 +27,7 @@ import {
   getAllowedVoiceRoutes,
   interpretConfirmation,
   interpretVoiceCommand,
+  interpretVoiceCommands,
   listDropdownOptions,
   parseNaturalDateToIso,
   selectMatchingOption,
@@ -1002,8 +1003,52 @@ export function VoiceA11yWidget() {
         return;
       }
 
-      // 2. Instant local handling for critical safety, speech stop, & live DOM dropdown inspection (zero latency)
-      const quickLocal = interpretVoiceCommand(cleaned, locale, userRole);
+      // 2. Instant local handling for critical safety, speech stop, live DOM dropdown inspection, & multi-action filter chains
+      const multiActions = interpretVoiceCommands(cleaned, locale, userRole);
+      if (multiActions.length > 1) {
+        const summaries: string[] = [];
+        for (const act of multiActions) {
+          if (act.type === "select_option") {
+            const matched = selectMatchingOption(act.option, act.field ?? "");
+            if (matched) summaries.push(matched);
+          } else if (act.type === "set_date") {
+            const fieldName = setMatchingDateInput(act.date, act.field ?? "");
+            if (fieldName) summaries.push(`${fieldName}: ${act.date}`);
+          } else if (act.type === "fill_input") {
+            const fieldName = fillMatchingInput(act.field, act.value);
+            if (fieldName) summaries.push(`${fieldName}: ${act.value}`);
+          } else if (act.type === "click_element") {
+            const clicked = clickMatchingElement(act.query);
+            if (clicked) summaries.push(clicked);
+          } else if (act.type === "set_theme") {
+            try {
+              window.localStorage.setItem("color-scheme", act.scheme);
+            } catch {
+              // Ignore
+            }
+            const meta = document.querySelector('meta[name="color-scheme"]');
+            if (meta) meta.setAttribute("content", act.scheme);
+            summaries.push(act.scheme === "dark" ? (locale === "en" ? "Dark mode" : "Mode gelap") : (locale === "en" ? "Light mode" : "Mode terang"));
+          } else if (act.type === "set_locale") {
+            setLocale(act.locale);
+            summaries.push(act.locale === "en" ? "English" : "Bahasa Indonesia");
+          } else if (act.type === "navigate") {
+            router.push(act.href);
+            summaries.push(act.label);
+          }
+        }
+        if (summaries.length > 0) {
+          const reply =
+            locale === "en"
+              ? `Done: ${summaries.join(", ")}.`
+              : `Selesai diterapkan: ${summaries.join(", ")}.`;
+          appendChatTurn(cleaned, reply);
+          speak(reply);
+          return;
+        }
+      }
+
+      const quickLocal = multiActions[0] ?? interpretVoiceCommand(cleaned, locale, userRole);
       if (
         quickLocal.type === "stop_speech" ||
         quickLocal.type === "emergency_distress" ||
@@ -1059,6 +1104,8 @@ export function VoiceA11yWidget() {
       executeLocalCommand,
       locale,
       pathname,
+      router,
+      setLocale,
       speak,
       userRole,
     ],
