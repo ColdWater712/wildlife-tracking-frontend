@@ -290,12 +290,12 @@
      ========================================================================== */
   [data-app-surface="everychess"] {
     --background: #f3f5f0;
-    --surface: rgba(255, 255, 255, 0.92);
-    --surface-muted: #e8efe9;
+    --surface: rgba(255, 255, 255, 0.95);
+    --surface-muted: #e6eee8;
     --foreground: #112018;
-    --border: #cddad0;
-    --line: #dce6de;
-    --line-strong: #9bb3a2;
+    --border: #bfd0c4;
+    --line: #d4e1d8;
+    --line-strong: #8fa997;
     --ink: #112018;
     --ink-soft: #112018;
     --ink-muted: #112018;
@@ -315,7 +315,10 @@
     --cta-bg: #112018;
     --cta-ink: #ffffff;
     --radius-card: 0.75rem;
-    --shadow-card: 0 2px 12px -4px rgba(17, 32, 24, 0.08);
+    --shadow-card:
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      0 8px 24px -10px rgba(17, 32, 24, 0.13),
+      0 1px 2px rgba(17, 32, 24, 0.06);
     --scrollbar-track: #eef2ec;
     --scrollbar-thumb: #b5c6ba;
     background-color: #f3f5f0;
@@ -329,7 +332,8 @@
   }
 
   [data-app-surface="everychess"] .ui-panel {
-    backdrop-filter: blur(8px);
+    backdrop-filter: blur(12px);
+    transition: border-color 160ms ease, box-shadow 160ms ease;
   }
 
   [data-app-surface="everychess"] .app-sidebar-surface {
@@ -349,12 +353,12 @@
 
   :root:has(> head > meta[name="color-scheme"][content="dark"]) [data-app-surface="everychess"] {
     --background: #050806;
-    --surface: rgba(11, 13, 12, 0.9);
-    --surface-muted: #141716;
+    --surface: rgba(20, 25, 22, 0.9);
+    --surface-muted: #1b221e;
     --foreground: #f4f4f5;
-    --border: #242926;
-    --line: #1f2421;
-    --line-strong: #363e39;
+    --border: #313d36;
+    --line: #27312b;
+    --line-strong: #4b5c52;
     --ink: #f4f4f5;
     --ink-soft: #e4e4e7;
     --ink-muted: #e4e4e7;
@@ -374,9 +378,11 @@
     --cta-bg: #ffffff;
     --cta-ink: #09090b;
     --radius-card: 0.75rem;
-    --shadow-card: none;
+    --shadow-card:
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 12px 30px -12px rgba(0, 0, 0, 0.78);
     --scrollbar-track: #050806;
-    --scrollbar-thumb: #2a322d;
+    --scrollbar-thumb: #2f3b34;
     background-color: #050806;
     background-image:
       linear-gradient(to bottom, rgba(5, 8, 6, 0.36), rgba(5, 8, 6, 0.5)),
@@ -407,12 +413,12 @@
   @media (prefers-color-scheme: dark) {
     :root:not(:has(> head > meta[name="color-scheme"][content="light"])) [data-app-surface="everychess"] {
       --background: #050806;
-      --surface: rgba(11, 13, 12, 0.9);
-      --surface-muted: #141716;
+      --surface: rgba(20, 25, 22, 0.9);
+      --surface-muted: #1b221e;
       --foreground: #f4f4f5;
-      --border: #242926;
-      --line: #1f2421;
-      --line-strong: #363e39;
+      --border: #313d36;
+      --line: #27312b;
+      --line-strong: #4b5c52;
       --ink: #f4f4f5;
       --ink-soft: #e4e4e7;
       --ink-muted: #e4e4e7;
@@ -432,12 +438,14 @@
       --cta-bg: #ffffff;
       --cta-ink: #09090b;
       --radius-card: 0.75rem;
-      --shadow-card: none;
+      --shadow-card:
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        0 12px 30px -12px rgba(0, 0, 0, 0.78);
       --scrollbar-track: #050806;
-      --scrollbar-thumb: #2a322d;
+      --scrollbar-thumb: #2f3b34;
       background-color: #050806;
       background-image:
-        linear-gradient(to bottom, rgba(5, 8, 6, 0.42), rgba(5, 8, 6, 0.58)),
+        linear-gradient(to bottom, rgba(5, 8, 6, 0.36), rgba(5, 8, 6, 0.5)),
         url("/images/bg-foliage-dark.jpg");
       background-size: cover;
       background-position: center;
