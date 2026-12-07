@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, Eye, FileAudio, Film } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Film } from "lucide-react";
 
 import { AiPredictionImage } from "../ai-prediction-image";
 import {
@@ -29,6 +29,7 @@ import { Loading } from "@/components/ui/loading";
 import { PageHeader } from "@/components/ui/panel";
 import { useAiPredictions } from "@/hooks/use-ai";
 import { useSpecies } from "@/hooks/use-species";
+import { cn } from "@/lib/utils";
 import { formatApiError, toApiErrorState } from "@/services/api";
 import type { AiPrediction, AiPredictionListParams } from "@/types/ai.type";
 import { formatDate } from "@/utils/format";
@@ -176,6 +177,11 @@ export default function AiPredictionHistoryPage() {
   );
 }
 
+const HISTORY_WAVEFORM = [28, 56, 82, 46, 94, 68, 40, 76, 52, 32];
+
+const capitalizeFirst = (value: string) =>
+  value.length > 0 ? value.charAt(0).toUpperCase() + value.slice(1) : value;
+
 const PredictionCard = ({ prediction }: { prediction: AiPrediction }) => {
   const speciesName =
     prediction.predictedSpecies?.common_name ??
@@ -183,73 +189,102 @@ const PredictionCard = ({ prediction }: { prediction: AiPrediction }) => {
       ? `Spesies #${prediction.predicted_species_id}`
       : "Spesies tidak terdeteksi");
 
+  const mediaType =
+    prediction.media?.media_type ??
+    (prediction.analysis_type === "audio" ? "audio" : "image");
   const mediaLabel =
-    prediction.media?.media_type === "video"
-      ? "Video"
-      : prediction.media?.media_type === "audio"
-        ? "Audio"
-        : "Foto";
+    mediaType === "video" ? "Video" : mediaType === "audio" ? "Audio" : "Foto";
+  const subject =
+    prediction.analysis_type === "audio"
+      ? (prediction.sound_label ?? "Suara tidak dikenali")
+      : speciesName;
+  const isHighThreat =
+    prediction.threat_level === "high" || prediction.threat_level === "critical";
 
   return (
-    <article className="ui-panel flex min-w-0 flex-col gap-4 p-5 transition-colors hover:border-line-strong">
-      <div className="flex items-start gap-4">
-        {prediction.media?.media_type === "image" || !prediction.media ? (
-          <AiPredictionImage
-            mediaId={prediction.media_id}
-            alt={`Gambar prediksi #${prediction.prediction_id}`}
-            className="size-20 shrink-0 rounded"
-            sizes="80px"
-          />
-        ) : (
-          <span className="flex size-20 shrink-0 items-center justify-center rounded border border-border bg-surface-muted text-muted">
-            {prediction.media.media_type === "video" ? (
-              <Film aria-label="Video" className="size-5" />
-            ) : (
-              <FileAudio aria-label="Audio" className="size-5" />
-            )}
-          </span>
-        )}
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <AiProcessingBadge status={prediction.processing_status} />
-            <AiVerificationBadge status={prediction.verification_status} />
-            {prediction.threat_level && prediction.threat_level !== "none" ? (
-              <AiThreatBadge level={prediction.threat_level} />
-            ) : null}
-          </div>
-          <p className="mt-2 truncate text-sm font-medium text-ink">
-            {prediction.analysis_type === "audio"
-              ? (prediction.sound_label ?? "Suara tidak dikenali")
-              : speciesName}
-          </p>
-          {(prediction.staff_face_count ?? 0) + (prediction.unknown_face_count ?? 0) > 0 ? (
-            <p className="mt-0.5 truncate text-xs text-ink-soft">
-              {[
-                prediction.staff_face_count ? `${prediction.staff_face_count} staf` : null,
-                prediction.unknown_face_count
-                  ? `${prediction.unknown_face_count} tidak dikenal`
-                  : null,
-              ]
-                .filter(Boolean)
-                .join(", ")}
-            </p>
-          ) : null}
-          <p className="mt-1 font-mono text-xs tabular-nums text-muted">
-            #{prediction.prediction_id} · {formatDate(prediction.processed_at)}
-          </p>
+    <article
+      className={cn(
+        "ui-panel flex min-w-0 flex-col overflow-hidden transition-colors hover:border-line-strong",
+        isHighThreat && "border-l-2 border-l-danger",
+      )}
+    >
+      {/* Top Telemetry Rail */}
+      <div className="flex items-center justify-between gap-2 border-b border-line bg-surface-muted/40 px-4 py-2.5 text-xs text-ink">
+        <div className="flex items-center gap-1.5 tabular-nums">
+          <span className="font-semibold">#{prediction.prediction_id}</span>
+          <span>·</span>
+          <span>{formatDate(prediction.processed_at)}</span>
         </div>
+        <span>{mediaLabel}</span>
       </div>
 
-      <AiConfidence value={prediction.confidence} />
+      {/* Main Content Body */}
+      <div className="flex flex-1 flex-col gap-4 p-4">
+        <div className="flex items-start gap-3.5">
+          {mediaType === "image" ? (
+            <AiPredictionImage
+              mediaId={prediction.media_id}
+              alt={`Gambar prediksi #${prediction.prediction_id}`}
+              className="size-20 shrink-0 rounded-lg"
+              sizes="80px"
+            />
+          ) : mediaType === "video" ? (
+            <div className="flex size-20 shrink-0 flex-col items-center justify-center gap-1 rounded-lg border border-border bg-surface-muted/70 text-ink">
+              <Film aria-label="Video" strokeWidth={1.6} className="size-5" />
+              <span className="text-[11px] font-medium">Video</span>
+            </div>
+          ) : (
+            <div className="flex size-20 shrink-0 flex-col items-center justify-center gap-1.5 rounded-lg border border-border bg-surface-muted/70 px-2.5 text-ink">
+              <div className="flex h-6 w-full items-center justify-center gap-[2.5px]" aria-hidden="true">
+                {HISTORY_WAVEFORM.map((height, i) => (
+                  <span
+                    key={i}
+                    className="w-[2.5px] rounded-full bg-primary/80"
+                    style={{ height: `${height}%` }}
+                  />
+                ))}
+              </div>
+              <span className="text-[11px] font-medium">Audio</span>
+            </div>
+          )}
 
-      <div className="flex items-center justify-between gap-2 border-t border-line pt-3">
-        <span className="font-mono text-xs text-muted">{mediaLabel}</span>
+          <div className="min-w-0 flex-1">
+            <h3 className="truncate text-base font-semibold tracking-tight text-ink">
+              {capitalizeFirst(subject)}
+            </h3>
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+              <AiProcessingBadge status={prediction.processing_status} />
+              <AiVerificationBadge status={prediction.verification_status} />
+              {prediction.threat_level && prediction.threat_level !== "none" ? (
+                <AiThreatBadge level={prediction.threat_level} />
+              ) : null}
+            </div>
+            {(prediction.staff_face_count ?? 0) + (prediction.unknown_face_count ?? 0) > 0 ? (
+              <p className="mt-1.5 truncate text-xs text-ink">
+                {[
+                  prediction.staff_face_count ? `${prediction.staff_face_count} staf` : null,
+                  prediction.unknown_face_count
+                    ? `${prediction.unknown_face_count} tidak dikenal`
+                    : null,
+                ]
+                  .filter(Boolean)
+                  .join(", ")}
+              </p>
+            ) : null}
+          </div>
+        </div>
+
+        <AiConfidence value={prediction.confidence} className="mt-auto" />
+      </div>
+
+      {/* Footer Strip */}
+      <div className="flex items-center justify-end border-t border-line bg-surface-muted/30 px-4 py-2.5">
         <Link
           href={`/ai/vision/${prediction.prediction_id}/detail`}
-          className="inline-flex items-center gap-1 text-xs font-semibold text-primary underline-offset-2 hover:underline"
+          className="inline-flex items-center gap-1 text-xs font-medium text-ink underline-offset-4 hover:underline"
         >
-          <Eye aria-hidden="true" className="size-3.5" />
-          Detail
+          Buka detail
+          <ArrowUpRight aria-hidden="true" className="size-3.5" />
         </Link>
       </div>
     </article>

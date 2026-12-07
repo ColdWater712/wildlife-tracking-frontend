@@ -66,14 +66,28 @@ export function AiConfidence({
   const percent = getConfidencePercent(value);
 
   if (percent === null) {
-    return <span className="text-xs text-muted">Skor tidak tersedia</span>;
+    return (
+      <div className={className}>
+        <div className="flex items-center justify-between gap-2 text-xs text-ink">
+          <span>Tingkat kepercayaan</span>
+          <span className="tabular-nums">—</span>
+        </div>
+        <div className="mt-2 grid grid-cols-12 gap-1" aria-hidden="true">
+          {Array.from({ length: 12 }).map((_, i) => (
+            <span key={i} className="h-1.5 rounded-[2px] bg-surface-muted" />
+          ))}
+        </div>
+      </div>
+    );
   }
+
+  const filledSegments = Math.max(1, Math.round((percent / 100) * 12));
 
   return (
     <div className={className}>
-      <div className="mb-1 flex items-center justify-between gap-2 text-xs text-muted">
-        <span>Tingkat kepercayaan</span>
-        <span className="font-semibold tabular-nums text-ink-soft">
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="text-xs text-ink">Tingkat kepercayaan</span>
+        <span className="text-sm font-semibold tabular-nums text-ink">
           {percent.toFixed(1)}%
         </span>
       </div>
@@ -82,12 +96,18 @@ export function AiConfidence({
         aria-valuenow={Math.round(percent)}
         aria-valuemin={0}
         aria-valuemax={100}
-        className="h-1.5 w-full overflow-hidden rounded-xs bg-surface-muted"
+        className="mt-2 grid grid-cols-12 gap-1"
       >
-        <div
-          className="h-full bg-primary"
-          style={{ width: `${percent}%` }}
-        />
+        {Array.from({ length: 12 }).map((_, i) => (
+          <span
+            key={i}
+            className={
+              i < filledSegments
+                ? "h-1.5 rounded-[2px] bg-primary"
+                : "h-1.5 rounded-[2px] bg-surface-muted"
+            }
+          />
+        ))}
       </div>
     </div>
   );
