@@ -311,16 +311,22 @@
     --shadow-card: none;
     --scrollbar-track: #fafafa;
     --scrollbar-thumb: #d4d4d8;
+    background-color: #fafafa;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% 0%, rgba(24, 24, 27, 0.045), transparent 65%),
+      radial-gradient(circle, rgba(24, 24, 27, 0.08) 1px, transparent 1px);
+    background-size: 100% 100%, 24px 24px;
+    background-attachment: fixed;
   }
 
   :root:has(> head > meta[name="color-scheme"][content="dark"]) [data-app-surface="everychess"] {
-    --background: #000000;
-    --surface: #0a0a0a;
-    --surface-muted: #141414;
+    --background: #050505;
+    --surface: #0b0b0c;
+    --surface-muted: #141416;
     --foreground: #f4f4f5;
-    --border: #242424;
-    --line: #1f1f1f;
-    --line-strong: #363636;
+    --border: #242427;
+    --line: #1f1f22;
+    --line-strong: #36363b;
     --ink: #f4f4f5;
     --ink-soft: #e4e4e7;
     --ink-muted: #e4e4e7;
@@ -341,19 +347,25 @@
     --cta-ink: #09090b;
     --radius-card: 0.75rem;
     --shadow-card: none;
-    --scrollbar-track: #000000;
-    --scrollbar-thumb: #2a2a2a;
+    --scrollbar-track: #050505;
+    --scrollbar-thumb: #2a2a2e;
+    background-color: #050505;
+    background-image:
+      radial-gradient(ellipse 80% 45% at 50% 0%, rgba(255, 255, 255, 0.045), transparent 65%),
+      radial-gradient(circle, rgba(255, 255, 255, 0.075) 1px, transparent 1px);
+    background-size: 100% 100%, 24px 24px;
+    background-attachment: fixed;
   }
 
   @media (prefers-color-scheme: dark) {
     :root:not(:has(> head > meta[name="color-scheme"][content="light"])) [data-app-surface="everychess"] {
-      --background: #000000;
-      --surface: #0a0a0a;
-      --surface-muted: #141414;
+      --background: #050505;
+      --surface: #0b0b0c;
+      --surface-muted: #141416;
       --foreground: #f4f4f5;
-      --border: #242424;
-      --line: #1f1f1f;
-      --line-strong: #363636;
+      --border: #242427;
+      --line: #1f1f22;
+      --line-strong: #36363b;
       --ink: #f4f4f5;
       --ink-soft: #e4e4e7;
       --ink-muted: #e4e4e7;
@@ -374,8 +386,14 @@
       --cta-ink: #09090b;
       --radius-card: 0.75rem;
       --shadow-card: none;
-      --scrollbar-track: #000000;
-      --scrollbar-thumb: #2a2a2a;
+      --scrollbar-track: #050505;
+      --scrollbar-thumb: #2a2a2e;
+      background-color: #050505;
+      background-image:
+        radial-gradient(ellipse 80% 45% at 50% 0%, rgba(255, 255, 255, 0.045), transparent 65%),
+        radial-gradient(circle, rgba(255, 255, 255, 0.075) 1px, transparent 1px);
+      background-size: 100% 100%, 24px 24px;
+      background-attachment: fixed;
     }
   }
 

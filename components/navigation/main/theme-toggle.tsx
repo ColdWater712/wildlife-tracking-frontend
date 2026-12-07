@@ -89,12 +89,12 @@ export function ThemeToggle() {
       onClick={toggle}
       aria-label={label}
       title={label}
-      className="inline-flex size-10 items-center justify-center rounded-lg border border-line bg-surface text-ink-soft transition hover:border-primary hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      className="inline-flex size-9 items-center justify-center rounded-lg border border-border bg-surface text-ink transition-colors hover:border-line-strong hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
     >
       {rendered === "dark" ? (
-        <Sun aria-hidden="true" className="size-[1.15rem]" />
+        <Sun aria-hidden="true" className="size-4" />
       ) : (
-        <Moon aria-hidden="true" className="size-[1.15rem]" />
+        <Moon aria-hidden="true" className="size-4" />
       )}
     </button>
   );

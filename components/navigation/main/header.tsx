@@ -77,31 +77,29 @@ export function Header({ user, onLogout, onMenuOpen }: HeaderProps) {
   }, [isMenuOpen]);
 
   return (
-    <header className="sticky top-0 z-40 flex h-14 print:hidden shrink-0 items-center gap-2 border-b border-line bg-surface/95 px-3 backdrop-blur-sm sm:gap-3 sm:px-6">
-      <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
+    <header className="sticky top-0 z-40 flex h-14 print:hidden shrink-0 items-center justify-between gap-3 border-b border-line bg-surface/90 px-3 backdrop-blur-md sm:px-6">
+      <div className="flex min-w-0 flex-1 items-center gap-2.5">
         <button
           type="button"
           onClick={onMenuOpen}
           aria-label={t("openNav")}
-          className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg border border-line bg-surface text-ink-soft transition hover:border-primary hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:hidden"
+          className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-ink transition-colors hover:border-line-strong hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:hidden"
         >
-          <Menu aria-hidden="true" className="size-5" />
+          <Menu aria-hidden="true" className="size-4" />
         </button>
 
-        <div className="min-w-0 flex-1">
-          <div className="hidden sm:block">
-            <Breadcrumb items={breadcrumbItems} />
-          </div>
-          <h1
-            title={title}
-            className="truncate text-sm font-bold tracking-tight text-ink sm:text-base"
-          >
-            {title}
-          </h1>
+        <div className="hidden min-w-0 items-center sm:flex">
+          <Breadcrumb items={breadcrumbItems} />
         </div>
+        <h1
+          title={title}
+          className="truncate text-sm font-medium tracking-tight text-ink sm:sr-only"
+        >
+          {title}
+        </h1>
       </div>
 
-      <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+      <div className="flex shrink-0 items-center gap-2">
         {/* Language & theme toggles live in the mobile drawer on small phones */}
         <div className="hidden items-center gap-2 sm:flex">
           <button
@@ -109,7 +107,7 @@ export function Header({ user, onLogout, onMenuOpen }: HeaderProps) {
             onClick={toggleLocale}
             aria-label={t("switchLanguage")}
             title={t("switchLanguage")}
-            className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-xs font-bold uppercase tracking-wider text-ink-soft transition hover:border-primary hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 text-xs font-medium tracking-wide text-ink transition-colors hover:border-line-strong hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <Languages aria-hidden="true" className="size-4" />
             <span>{locale.toUpperCase()}</span>
@@ -125,14 +123,14 @@ export function Header({ user, onLogout, onMenuOpen }: HeaderProps) {
               ? `${t("notifications")}, ${unreadCount} ${t("unreadCountLabel")}`
               : t("notifications")
           }
-          className="group relative inline-flex size-10 items-center justify-center rounded-lg border border-line bg-surface text-ink-soft transition hover:border-primary hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="group relative inline-flex size-9 items-center justify-center rounded-lg border border-border bg-surface text-ink transition-colors hover:border-line-strong hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <Bell
             aria-hidden="true"
-            className="size-[1.15rem] transition-transform group-hover:scale-105"
+            className="size-4"
           />
           {unreadCount > 0 ? (
-            <span className="absolute -right-0.5 -top-0.5 flex min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[0.6rem] font-bold text-white ring-2 ring-surface">
+            <span className="absolute -right-1 -top-1 flex min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-semibold text-white ring-2 ring-surface">
               {unreadCount > 99 ? "99+" : unreadCount}
             </span>
           ) : null}
@@ -149,7 +147,7 @@ export function Header({ user, onLogout, onMenuOpen }: HeaderProps) {
             aria-expanded={isMenuOpen}
             aria-haspopup="menu"
             aria-label={t("accountMenu")}
-            className="flex h-10 items-center gap-2 rounded-lg border border-line bg-surface py-1 pl-1 pr-2 transition hover:border-primary hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="flex h-9 items-center gap-2 rounded-lg border border-border bg-surface py-1 pl-1.5 pr-2.5 transition-colors hover:border-line-strong hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <span
               aria-hidden="true"
