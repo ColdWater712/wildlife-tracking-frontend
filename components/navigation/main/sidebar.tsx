@@ -74,7 +74,7 @@ export function Sidebar({
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       className={cn(
-        "group flex h-full min-h-0 flex-col bg-surface text-ink",
+        "app-sidebar-surface group flex h-full min-h-0 flex-col bg-surface text-ink",
         isMobile
           ? "w-full"
           : cn(
@@ -216,7 +216,7 @@ export function Sidebar({
 
       <div
         className={cn(
-          "shrink-0 border-t border-line bg-surface",
+          "shrink-0 border-t border-line bg-transparent",
           showLabels ? "px-3 py-3" : "px-2 py-3",
         )}
       >

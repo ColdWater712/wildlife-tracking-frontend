@@ -285,35 +285,42 @@
   }
 
   /* ==========================================================================
-     Protected App Surface: Modern Minimalist Obsidian/Neutral Theme
-     (inspired by everychess.site — scoped strictly to AppShell so /login &
-     /register remain completely unchanged).
+     Protected App Surface: Modern Minimalist Botanical & Obsidian Theme
+     (scoped strictly to AppShell so /login & /register remain completely unchanged).
      ========================================================================== */
   [data-app-surface="everychess"] {
-    --background: #fafafa;
-    --surface: #ffffff;
-    --surface-muted: #f4f4f5;
-    --foreground: #09090b;
-    --border: #e4e4e7;
-    --line: #e4e4e7;
-    --line-strong: #d4d4d8;
-    --ink: #09090b;
-    --ink-soft: #18181b;
-    --ink-muted: #18181b;
-    --primary: #2563eb;
-    --primary-dark: #1d4ed8;
-    --primary-soft: #eff6ff;
-    --accent: #2563eb;
-    --accent-soft: #eff6ff;
-    --cta-bg: #09090b;
+    --background: #f3f5f0;
+    --surface: rgba(255, 255, 255, 0.92);
+    --surface-muted: #e8efe9;
+    --foreground: #112018;
+    --border: #cddad0;
+    --line: #dce6de;
+    --line-strong: #9bb3a2;
+    --ink: #112018;
+    --ink-soft: #112018;
+    --ink-muted: #112018;
+    --primary: #1f6a45;
+    --primary-dark: #165134;
+    --primary-soft: #e0f0e6;
+    --accent: #1f6a45;
+    --accent-soft: #e0f0e6;
+    --success: #0d7a5c;
+    --success-soft: #daf3ea;
+    --warning: #a85d0b;
+    --warning-soft: #fef0d5;
+    --info: #1b5ec9;
+    --info-soft: #dfeaff;
+    --danger: #c82820;
+    --danger-soft: #fde5e4;
+    --cta-bg: #112018;
     --cta-ink: #ffffff;
     --radius-card: 0.75rem;
-    --shadow-card: none;
-    --scrollbar-track: #fafafa;
-    --scrollbar-thumb: #d4d4d8;
-    background-color: #fafafa;
+    --shadow-card: 0 2px 12px -4px rgba(17, 32, 24, 0.08);
+    --scrollbar-track: #eef2ec;
+    --scrollbar-thumb: #b5c6ba;
+    background-color: #f3f5f0;
     background-image:
-      linear-gradient(to bottom, rgba(250, 250, 250, 0.42), rgba(250, 250, 250, 0.56)),
+      linear-gradient(to bottom, rgba(243, 245, 240, 0.22), rgba(243, 245, 240, 0.34)),
       url("/images/bg-foliage-light.jpg");
     background-size: cover;
     background-position: center;
@@ -321,14 +328,33 @@
     background-attachment: fixed;
   }
 
+  [data-app-surface="everychess"] .ui-panel {
+    backdrop-filter: blur(8px);
+  }
+
+  [data-app-surface="everychess"] .app-sidebar-surface {
+    background-color: #f6f9f6;
+    background-image:
+      linear-gradient(
+        to bottom,
+        rgba(247, 250, 247, 0.9) 0%,
+        rgba(244, 248, 244, 0.84) 58%,
+        rgba(238, 245, 240, 0.72) 100%
+      ),
+      url("/images/bg-foliage-light.jpg");
+    background-size: cover;
+    background-position: bottom left;
+    background-repeat: no-repeat;
+  }
+
   :root:has(> head > meta[name="color-scheme"][content="dark"]) [data-app-surface="everychess"] {
-    --background: #050505;
-    --surface: #0b0b0c;
-    --surface-muted: #141416;
+    --background: #050806;
+    --surface: rgba(11, 13, 12, 0.9);
+    --surface-muted: #141716;
     --foreground: #f4f4f5;
-    --border: #242427;
-    --line: #1f1f22;
-    --line-strong: #36363b;
+    --border: #242926;
+    --line: #1f2421;
+    --line-strong: #363e39;
     --ink: #f4f4f5;
     --ink-soft: #e4e4e7;
     --ink-muted: #e4e4e7;
@@ -349,11 +375,11 @@
     --cta-ink: #09090b;
     --radius-card: 0.75rem;
     --shadow-card: none;
-    --scrollbar-track: #050505;
-    --scrollbar-thumb: #2a2a2e;
-    background-color: #050505;
+    --scrollbar-track: #050806;
+    --scrollbar-thumb: #2a322d;
+    background-color: #050806;
     background-image:
-      linear-gradient(to bottom, rgba(5, 5, 5, 0.35), rgba(5, 5, 5, 0.55)),
+      linear-gradient(to bottom, rgba(5, 8, 6, 0.42), rgba(5, 8, 6, 0.58)),
       url("/images/bg-foliage-dark.jpg");
     background-size: cover;
     background-position: center;
@@ -361,15 +387,32 @@
     background-attachment: fixed;
   }
 
+  :root:has(> head > meta[name="color-scheme"][content="dark"])
+    [data-app-surface="everychess"]
+    .app-sidebar-surface {
+    background-color: #090c0a;
+    background-image:
+      linear-gradient(
+        to bottom,
+        rgba(9, 12, 10, 0.92) 0%,
+        rgba(9, 12, 10, 0.85) 58%,
+        rgba(9, 12, 10, 0.74) 100%
+      ),
+      url("/images/bg-foliage-dark.jpg");
+    background-size: cover;
+    background-position: bottom left;
+    background-repeat: no-repeat;
+  }
+
   @media (prefers-color-scheme: dark) {
     :root:not(:has(> head > meta[name="color-scheme"][content="light"])) [data-app-surface="everychess"] {
-      --background: #050505;
-      --surface: #0b0b0c;
-      --surface-muted: #141416;
+      --background: #050806;
+      --surface: rgba(11, 13, 12, 0.9);
+      --surface-muted: #141716;
       --foreground: #f4f4f5;
-      --border: #242427;
-      --line: #1f1f22;
-      --line-strong: #36363b;
+      --border: #242926;
+      --line: #1f2421;
+      --line-strong: #363e39;
       --ink: #f4f4f5;
       --ink-soft: #e4e4e7;
       --ink-muted: #e4e4e7;
@@ -390,16 +433,33 @@
       --cta-ink: #09090b;
       --radius-card: 0.75rem;
       --shadow-card: none;
-      --scrollbar-track: #050505;
-      --scrollbar-thumb: #2a2a2e;
-      background-color: #050505;
+      --scrollbar-track: #050806;
+      --scrollbar-thumb: #2a322d;
+      background-color: #050806;
       background-image:
-        linear-gradient(to bottom, rgba(5, 5, 5, 0.35), rgba(5, 5, 5, 0.55)),
+        linear-gradient(to bottom, rgba(5, 8, 6, 0.42), rgba(5, 8, 6, 0.58)),
         url("/images/bg-foliage-dark.jpg");
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
       background-attachment: fixed;
+    }
+
+    :root:not(:has(> head > meta[name="color-scheme"][content="light"]))
+      [data-app-surface="everychess"]
+      .app-sidebar-surface {
+      background-color: #090c0a;
+      background-image:
+        linear-gradient(
+          to bottom,
+          rgba(9, 12, 10, 0.92) 0%,
+          rgba(9, 12, 10, 0.85) 58%,
+          rgba(9, 12, 10, 0.74) 100%
+        ),
+        url("/images/bg-foliage-dark.jpg");
+      background-size: cover;
+      background-position: bottom left;
+      background-repeat: no-repeat;
     }
   }
 
